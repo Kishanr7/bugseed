@@ -1,0 +1,7 @@
+profile_id,customer_id,contact
+PROFILE_A,CUSTOMER_A,a@example.invalid
+PROFILE_B,CUSTOMER_B,b@example.invalid
+PROFILE_C,CUSTOMER_C,c@example.invalid
+PROFILE_D,CUSTOMER_D,d@example.invalid
+PROFILE_E,CUSTOMER_E,e@example.invalid
+PROFILE_DUP,CUSTOMER_C,duplicate@example.invalid

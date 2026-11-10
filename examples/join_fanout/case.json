@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "script": "reproduce.py",
+  "command": ["{python}", "{script}", "{input:orders}", "{input:profiles}"],
+  "inputs": [
+    {"name": "orders", "path": "orders.csv", "format": "csv"},
+    {"name": "profiles", "path": "profiles.csv", "format": "csv"}
+  ],
+  "failure": {"exit_code": 1, "stderr_regex": "^BUGSEED:JOIN_FANOUT$"},
+  "timeout_seconds": 5,
+  "max_checks": 200,
+  "replacements": [
+    {"name": "amount", "columns": ["orders.amount_cents"]},
+    {"name": "customer", "columns": ["orders.customer_id", "profiles.customer_id"]},
+    {"name": "order", "columns": ["orders.order_id"]},
+    {"name": "profile", "columns": ["profiles.profile_id"]},
+    {"name": "contact", "columns": ["profiles.contact"]}
+  ]
+}

@@ -1,0 +1,247 @@
+"""BugSeed prototype: minimize CSV fixtures while preserving a chosen failure.
+
+This runs the user-supplied reproduction script. Run only cases you trust.
+"""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import json
+from dataclasses import dataclass
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+
+
+class CaseError(Exception):
+    pass
+
+
+@dataclass
+class Table:
+    name: str
+    columns: list[str]
+    rows: list[dict[str, str]]
+
+
+def load_case(path: Path) -> tuple[dict, dict[str, Table]]:
+    case = json.loads(path.read_text(encoding="utf-8"))
+    if case.get("version") != 1:
+        raise CaseError("case version must be 1")
+    root = path.resolve().parent
+    script = case.get("script")
+    if not isinstance(script, str) or Path(script).name != script or not (root / script).is_file():
+        raise CaseError("script must be an existing file beside case.json")
+    command = case.get("command")
+    if not isinstance(command, list) or not command or not all(isinstance(x, str) for x in command):
+        raise CaseError("command must be a nonempty array of strings")
+    if "{script}" not in command or "{python}" not in command:
+        raise CaseError("command must contain {python} and {script}")
+    inputs = case.get("inputs")
+    if not isinstance(inputs, list) or not inputs:
+        raise CaseError("inputs must be a nonempty array")
+    tables: dict[str, Table] = {}
+    for entry in inputs:
+        name, filename = entry.get("name"), entry.get("path")
+        if (not isinstance(name, str) or not re.fullmatch(r"[a-zA-Z][a-zA-Z0-9_]*", name)
+                or name in tables or entry.get("format") != "csv" or not isinstance(filename, str)
+                or Path(filename).name != filename or not (root / filename).is_file()):
+            raise CaseError("each input needs a unique name and existing sibling CSV path")
+        if "{input:" + name + "}" not in command:
+            raise CaseError(f"command omits input {name}")
+        with (root / filename).open(newline="", encoding="utf-8-sig") as handle:
+            reader = csv.DictReader(handle)
+            if not reader.fieldnames or len(set(reader.fieldnames)) != len(reader.fieldnames):
+                raise CaseError(f"invalid CSV header in {filename}")
+            rows = list(reader)
+            if any(None in row for row in rows):
+                raise CaseError(f"ragged CSV rows in {filename}")
+            tables[name] = Table(name, reader.fieldnames, rows)
+    expected_tokens = {"{python}", "{script}"} | {"{input:" + name + "}" for name in tables}
+    if any(token.startswith("{") and token not in expected_tokens for token in command):
+        raise CaseError("command has an unsupported placeholder")
+    failure = case.get("failure", {})
+    if not isinstance(failure.get("exit_code"), int) or failure["exit_code"] == 0:
+        raise CaseError("failure.exit_code must be a nonzero integer")
+    pattern = failure.get("stderr_regex")
+    if not isinstance(pattern, str) or not pattern:
+        raise CaseError("failure.stderr_regex is required")
+    try:
+        re.compile(pattern)
+    except re.error as error:
+        raise CaseError(f"invalid failure regex: {error}") from error
+    for key, default, cap in (("timeout_seconds", 5, 120), ("max_checks", 200, 10000)):
+        value = case.get(key, default)
+        if not isinstance(value, (int, float)) or isinstance(value, bool) or value <= 0 or value > cap:
+            raise CaseError(f"{key} must be positive and at most {cap}")
+    for group in case.get("replacements", []):
+        if not isinstance(group.get("name"), str) or not re.fullmatch(r"[A-Za-z][A-Za-z0-9_]*", group["name"]):
+            raise CaseError("replacement group needs an alphanumeric name")
+        if not isinstance(group.get("columns"), list) or not group["columns"]:
+            raise CaseError("replacement group needs columns")
+        for ref in group["columns"]:
+            try:
+                table_name, column = ref.split(".", 1)
+            except ValueError as error:
+                raise CaseError(f"invalid replacement column {ref}") from error
+            if table_name not in tables or column not in tables[table_name].columns:
+                raise CaseError(f"unknown replacement column {ref}")
+    return case, tables
+
+
+def clone(tables: dict[str, Table]) -> dict[str, Table]:
+    return {name: Table(name, table.columns[:], [row.copy() for row in table.rows])
+            for name, table in tables.items()}
+
+
+def write_tables(root: Path, case: dict, tables: dict[str, Table]) -> None:
+    for entry in case["inputs"]:
+        table = tables[entry["name"]]
+        with (root / entry["path"]).open("w", newline="", encoding="utf-8") as handle:
+            writer = csv.DictWriter(handle, fieldnames=table.columns)
+            writer.writeheader()
+            writer.writerows(table.rows)
+
+
+def observe(root: Path, case: dict, tables: dict[str, Table]) -> str:
+    with tempfile.TemporaryDirectory(prefix="bugseed-check-") as directory:
+        sandbox = Path(directory)
+        shutil.copy2(root / case["script"], sandbox / case["script"])
+        write_tables(sandbox, case, tables)
+        tokens = {"{python}": sys.executable, "{script}": case["script"]}
+        tokens.update({"{input:" + entry["name"] + "}": entry["path"] for entry in case["inputs"]})
+        command = [tokens.get(part, part) for part in case["command"]]
+        try:
+            run = subprocess.run(command, cwd=sandbox, capture_output=True, text=True,
+                                 timeout=case.get("timeout_seconds", 5), check=False)
+        except subprocess.TimeoutExpired:
+            return "timeout"
+        except OSError:
+            return "execution_error"
+    failure = case["failure"]
+    if run.returncode == failure["exit_code"] and re.search(failure["stderr_regex"], run.stderr):
+        return "selected_failure"
+    if run.returncode == 0:
+        return "pass"
+    return "different_failure"
+
+
+def apply_replacement(tables: dict[str, Table], group: dict) -> dict[str, Table]:
+    result = clone(tables)
+    columns = [ref.split(".", 1) for ref in group["columns"]]
+    values = sorted({row[column] for name, column in columns for row in result[name].rows
+                     if row[column] != ""})
+    originals = set(values)
+    mapping = {}
+    for index, value in enumerate(values, 1):
+        candidate = f"bugseed_{group['name']}_{index}"
+        while candidate in originals:
+            candidate = "_" + candidate
+        mapping[value] = candidate
+    for name, column in columns:
+        for row in result[name].rows:
+            row[column] = mapping.get(row[column], row[column])
+    return result
+
+
+def run_case(manifest: Path, output: Path) -> dict:
+    case, tables = load_case(manifest)
+    root = manifest.resolve().parent
+    if output.exists():
+        raise CaseError(f"output already exists: {output}")
+    checks = 0
+    counts = {name: len(table.rows) for name, table in tables.items()}
+    budget = int(case.get("max_checks", 200))
+    history = []
+
+    def check(candidate: dict[str, Table], step: str) -> bool:
+        nonlocal checks
+        if checks >= budget - 1:
+            raise CaseError("candidate budget reserved for final replay")
+        result = observe(root, case, candidate)
+        checks += 1
+        history.append({"step": step, "result": result,
+                        "rows": {name: len(table.rows) for name, table in candidate.items()}})
+        return result == "selected_failure"
+
+    if not check(tables, "baseline"):
+        raise CaseError(f"baseline does not match selected failure: {history[-1]['result']}")
+    stopped_for_budget = False
+    for name in tables:
+        granularity = 2
+        while tables[name].rows:
+            rows = tables[name].rows
+            chunk_size = max(1, (len(rows) + granularity - 1) // granularity)
+            accepted = False
+            for start in range(0, len(rows), chunk_size):
+                if checks >= budget - 1:
+                    stopped_for_budget = True
+                    break
+                candidate = clone(tables)
+                candidate[name].rows = rows[:start] + rows[start + chunk_size:]
+                if check(candidate, f"remove {name} rows {start}:{start + chunk_size}"):
+                    tables = candidate
+                    granularity = max(2, granularity - 1)
+                    accepted = True
+                    break
+            if stopped_for_budget:
+                break
+            if not accepted:
+                if granularity >= len(rows):
+                    break
+                granularity = min(len(rows), granularity * 2)
+        if stopped_for_budget:
+            break
+    replacements = []
+    for group in case.get("replacements", []):
+        if checks >= budget - 1:
+            stopped_for_budget = True
+            break
+        candidate = apply_replacement(tables, group)
+        accepted = check(candidate, "replace " + group["name"])
+        replacements.append({"group": group["name"], "accepted": accepted})
+        if accepted:
+            tables = candidate
+    final_result = observe(root, case, tables)
+    checks += 1
+    if final_result != "selected_failure":
+        raise CaseError(f"final fresh replay failed: {final_result}")
+    output.mkdir(parents=True)
+    shutil.copy2(root / case["script"], output / case["script"])
+    write_tables(output, case, tables)
+    (output / "case.json").write_text(json.dumps(case, indent=2) + "\n", encoding="utf-8")
+    shutil.copy2(Path(__file__).with_name("replay.py"), output / "replay.py")
+    report = {"source_rows": counts,
+              "output_rows": {name: len(table.rows) for name, table in tables.items()},
+              "checks": checks, "final_result": final_result,
+              "budget_exhausted": stopped_for_budget, "replacements": replacements,
+              "history": history,
+              "review_required": "Inspect every exported fixture, script, and literal before sharing. A reproduced failure does not certify privacy or root cause."}
+    (output / "report.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    (output / "README.md").write_text(
+        "# BugSeed reproduction package\n\n"
+        "Run `python replay.py` from this folder. It reruns the script and checks the selected failure.\n\n"
+        "Review every file before sharing. The package may still contain private data or code.\n"
+        "Dependencies beyond Python are not bundled by this prototype.\n", encoding="utf-8")
+    return report
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("manifest", type=Path, help="path to case.json")
+    parser.add_argument("--out", type=Path, required=True, help="new output folder")
+    args = parser.parse_args()
+    try:
+        report = run_case(args.manifest, args.out.resolve())
+    except (CaseError, OSError, ValueError, json.JSONDecodeError) as error:
+        parser.exit(2, f"BugSeed: {error}\n")
+    print(json.dumps({key: value for key, value in report.items() if key != "history"}, indent=2))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
