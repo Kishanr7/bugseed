@@ -1,0 +1,1 @@
+{"version":1,"script":"reproduce.py","command":["{python}","{script}","{input:events}"],"inputs":[{"name":"events","path":"events.csv","format":"csv"}],"failure":{"exit_code":1,"stderr_regex":"^BUGSEED:STATE_ORDER$"},"max_checks":120,"replacements":[{"name":"entity","columns":["events.entity_id"]}]}

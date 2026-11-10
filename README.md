@@ -2,7 +2,7 @@
 
 BugSeed turns a data-dependent failure into a smaller, replayable example. This is a local Python prototype, not a published product. It accepts a reproduction script, CSV inputs, and a precise failure signature. It removes rows and tries declared value substitutions, rerunning the script after every change. The export is a normal folder that another developer can run without installing BugSeed.
 
-The motivating problem, planned user experience, feature map, architecture, risks, and release gates are in [docs/PRODUCT_SPEC.md](docs/PRODUCT_SPEC.md). The earlier research and feasibility experiments are in `../outputs/idea-research-2026-11-09/`.
+The motivating problem, planned user experience, feature map, architecture, risks, and release gates are in [docs/PRODUCT_SPEC.md](docs/PRODUCT_SPEC.md). The [first independent-case benchmark](benchmarks/BENCHMARK_2026-11-10.md) records five new cases, the one-row comparator, and a CSV fidelity failure. The earlier research and feasibility experiments are in `../outputs/idea-research-2026-11-09/`.
 
 ## Try the fictional demo
 
@@ -42,7 +42,7 @@ Run `python bugseed.py path/to/case.json --out path/to/new-export`. Inputs and t
 
 The replacement declaration groups columns that contain the same kind of identifier. A group uses one stable mapping across all its columns, preserving equality and joins. The prototype replaces nonempty strings with tokens such as `bugseed_customer_1` and accepts the result only if the selected failure still occurs. A failed replacement is recorded and the original values remain. This is **not** anonymization or a privacy guarantee.
 
-The export contains `case.json`, the reduced CSV files, the reproduction script, `replay.py`, `report.json`, and a short README. Review **every file** before sending it anywhere. The exported script may contain secrets, and structural facts or remaining values may still be sensitive. The prototype does not copy dependencies or prove that another machine has the same versions.
+The export contains `case.json`, the reduced CSV files, the reproduction script, `replay.py`, `report.json`, a short README, and a local `review.md` / `review.json` inventory. The inventory lists files and hashes, per-column nonempty and distinct counts, cells still matching source values, simple value-shape cues, and code/manifest line numbers with possible credential or path cues. It does **not** copy cell values into the review text. Review **every file** before sending it anywhere; cues can miss sensitive information. The exported script may contain secrets, and structural facts or remaining values may still be sensitive. The prototype does not copy dependencies or prove that another machine has the same versions.
 
 ## Current limits
 
@@ -52,5 +52,6 @@ The export contains `case.json`, the reduced CSV files, the reproduction script,
 - The failure signature is exit code plus stderr regex. A matching signature can still represent a different underlying cause, so review the reduced case.
 - The row result is locally reduced within the check budget, not guaranteed globally minimal. If the budget runs out, the report says so.
 - The sample is fictional. This prototype has not been piloted on a user's private data or tested for adoption.
+- CSV parse/write currently loses the distinction between a quoted empty field and an unquoted empty field. The benchmark contains an explicit unsupported case.
 
 The proposed project license is MIT in [LICENSE](LICENSE). No remote repository or release has been created.

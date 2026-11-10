@@ -1,0 +1,9 @@
+entity_id,event_type,occurred_at
+alpha,created,2026-01-01T09:00:00
+beta,created,2026-01-01T09:01:00
+gamma,updated,2026-01-01T09:02:00
+gamma,created,2026-01-01T09:03:00
+delta,created,2026-01-01T09:04:00
+alpha,updated,2026-01-01T09:05:00
+beta,updated,2026-01-01T09:06:00
+delta,updated,2026-01-01T09:07:00

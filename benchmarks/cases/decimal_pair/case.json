@@ -1,0 +1,1 @@
+{"version":1,"script":"reproduce.py","command":["{python}","{script}","{input:amounts}"],"inputs":[{"name":"amounts","path":"amounts.csv","format":"csv"}],"failure":{"exit_code":1,"stderr_regex":"^BUGSEED:FLOAT_TOTAL$"},"max_checks":120,"replacements":[{"name":"amount","columns":["amounts.amount"]},{"name":"invoice","columns":["amounts.invoice_id"]}]}

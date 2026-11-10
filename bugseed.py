@@ -16,6 +16,8 @@ import subprocess
 import sys
 import tempfile
 
+from review import inventory, write_review
+
 
 class CaseError(Exception):
     pass
@@ -155,6 +157,7 @@ def run_case(manifest: Path, output: Path) -> dict:
         raise CaseError(f"output already exists: {output}")
     checks = 0
     counts = {name: len(table.rows) for name, table in tables.items()}
+    source_tables = clone(tables)
     budget = int(case.get("max_checks", 200))
     history = []
 
@@ -220,13 +223,15 @@ def run_case(manifest: Path, output: Path) -> dict:
               "checks": checks, "final_result": final_result,
               "budget_exhausted": stopped_for_budget, "replacements": replacements,
               "history": history,
+              "human_review_required": True, "review_file": "review.md",
               "review_required": "Inspect every exported fixture, script, and literal before sharing. A reproduced failure does not certify privacy or root cause."}
     (output / "report.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     (output / "README.md").write_text(
         "# BugSeed reproduction package\n\n"
         "Run `python replay.py` from this folder. It reruns the script and checks the selected failure.\n\n"
-        "Review every file before sharing. The package may still contain private data or code.\n"
+        "Open `review.md`, then inspect every file before sharing. The package may still contain private data or code.\n"
         "Dependencies beyond Python are not bundled by this prototype.\n", encoding="utf-8")
+    write_review(inventory(case, tables, source_tables, output), output)
     return report
 
 

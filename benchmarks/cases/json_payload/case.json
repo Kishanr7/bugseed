@@ -1,0 +1,1 @@
+{"version":1,"script":"reproduce.py","command":["{python}","{script}","{input:messages}"],"inputs":[{"name":"messages","path":"messages.csv","format":"csv"}],"failure":{"exit_code":1,"stderr_regex":"^BUGSEED:NESTED_NULL$"},"max_checks":120,"replacements":[{"name":"payload","columns":["messages.payload"]},{"name":"sender","columns":["messages.sender_email"]}]}

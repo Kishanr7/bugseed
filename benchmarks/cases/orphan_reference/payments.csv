@@ -1,0 +1,6 @@
+payment_ref,account_id,amount
+p1,a1,100
+p2,a2,200
+p3,missing,300
+p4,a3,400
+p5,a1,500

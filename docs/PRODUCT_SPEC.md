@@ -1,6 +1,6 @@
 # BugSeed product and prototype specification
 
-**Status:** Local prototype implemented on 10 November 2026. The project name is provisional. Product demand, privacy protection, and use on unseen failures are unvalidated. Work described as planned below has not been completed by Kishan.
+**Status:** Local prototype and first five-case benchmark implemented on 10 November 2026. The project name is provisional. Product demand, privacy protection, and use on independent users' failures are unvalidated. Work described as planned below has not been completed by Kishan.
 
 ## 1. Problem and desired result
 
@@ -12,7 +12,7 @@ This problem is visible in the historical [DuckDB issue 19366](https://github.co
 
 ## 2. What the current prototype does
 
-The first working slice has a command line interface, a versioned case manifest, isolated temporary candidate folders, CSV row reduction, declared identifier replacement, a bounded failure oracle, an audit report, and a standalone replay script. It has no AI model. Its sample uses fictional data and Python's standard library. Six integration tests verify positive replay, rejection of a different failure, rejection of a wrong signature, detection of a repaired export, budget exhaustion, and timeout handling.
+The first working slice has a command line interface, a versioned case manifest, isolated temporary candidate folders, CSV row reduction, declared identifier replacement, a bounded failure oracle, an audit report, a local review inventory, and a standalone replay script. It has no AI model. Its sample uses fictional data and Python's standard library. Seven integration tests cover reduction/replay, wrong failures and signatures, tampered replay, budget exhaustion, timeout handling, and review cues.
 
 The user must write or provide a reproduction script that reports the selected failure as a distinctive nonzero exit and stderr marker. This up-front work is a critical usability cost to measure. The prototype does not discover which input or assertion matters.
 
@@ -39,8 +39,8 @@ flowchart LR
 3. **Confirm the starting point.** BugSeed runs the original case in a fresh temporary directory. If the selected failure does not occur, it stops before making an export. This avoids producing a misleading “reproducer.”
 4. **Reduce rows.** For each CSV, it tries deleting chunks of data. Each candidate runs in a new temporary directory with all other current tables. It keeps a deletion only when the exact selected signature recurs. A timeout, success, execution error, or different error is rejected.
 5. **Try fictional replacements.** For each configured group of columns, it maps equal nonempty values to equal deterministic tokens across tables. It runs the reproduction again. A group is accepted only if the selected failure survives. The report lists accepted and rejected groups without printing original values in the console summary.
-6. **Recheck and export.** BugSeed runs the final candidate one more time. The output folder contains the reduced inputs, the source reproducer, a copied manifest, an independent `replay.py`, a result report, and instructions. Existing output folders are not overwritten.
-7. **Review and share.** The author inspects every fixture, literal, script, filename, and dependency implication. They may edit the package and rerun `replay.py`. Only the author decides whether it can be shared.
+6. **Recheck and export.** BugSeed runs the final candidate one more time. The output folder contains the reduced inputs, the source reproducer, a copied manifest, an independent `replay.py`, a result report, a local review inventory, and instructions. Existing output folders are not overwritten.
+7. **Review and share.** The local inventory points to source-matching cells, value-shape cues, and code lines to inspect. The author still inspects every fixture, literal, script, filename, and dependency implication. They may edit the package and rerun `replay.py`. Only the author decides whether it can be shared.
 8. **Replay and fix.** The recipient runs `python replay.py` in the exported folder. A positive result confirms the declared signature in that environment. They can compare broken and fixed software versions, then add the case to a regression suite.
 
 The recipient does not need BugSeed. A successful replay confirms an observed symptom, not a particular root cause or safe disclosure.
@@ -52,7 +52,7 @@ The recipient does not need BugSeed. A successful replay confirms an observed sy
 | A vague stack trace cannot be run | Manifest names a script, inputs and selected stderr signature | Guided capture for Python, SQL and JSON cases; templates for common failure classes | A new user can produce a valid case without our help |
 | Large data hides the trigger | Chunk deletion over CSV rows, with every candidate executed | Relationship-aware reduction, JSON key/list pruning, optional SQL statement simplification | Same signature on held-out cases with material size reduction |
 | A changed input may produce a different failure | Exit code and regex must match; other outcomes rejected | Structured oracles for exceptions, query result mismatch, engine errors and multiple controls | Tests reject wrong-error and false-match cases |
-| Real values cannot be casually shared | Configured columns receive equality-preserving tokens when verified | Typed replacement strategies, review of surviving literals, optional local model proposals | Reviewers can identify residual sensitive material before export |
+| Real values cannot be casually shared | Configured columns receive equality-preserving tokens when verified; local review inventory shows retained cells and simple cues | Typed replacement strategies, richer review of surviving literals, optional local model proposals | Reviewers can identify residual sensitive material before export |
 | A maintainer cannot recreate the environment | Script, data, manifest and replay command travel together | Dependency lock or container recipe, engine version capture, cross-platform replay CI | Fresh-machine replay succeeds using only documented setup |
 | The author cannot explain how the result was found | `report.json` logs candidate outcome, row counts and accepted replacements | Search transcript with timing, checks, rejected reasons and reproducibility metadata | A reviewer can audit the chosen fixture and rerun it |
 | Setup may cost more than hand reduction | Minimal command line and fictional starter example | Case creation wizard, editor integration and optional agent assist only after core tests | Timed user pilot shows lower handoff effort than alternatives |
@@ -61,11 +61,11 @@ The planned final solution is a **local reproduction workbench** with a plugin i
 
 ## 5. Technical design and contracts
 
-The prototype has four components. `load_case` validates a manifest and reads CSVs. `observe` copies the reproducer and candidate fixtures to a fresh temporary folder, executes an argument array with a timeout, and classifies its exit. `run_case` performs chunk deletion and configured replacements under a total check budget. `replay.py` is copied into the export and independently checks the selected signature. The source fixtures are not edited.
+The prototype has five components. `load_case` validates a manifest and reads CSVs. `observe` copies the reproducer and candidate fixtures to a fresh temporary folder, executes an argument array with a timeout, and classifies its exit. `run_case` performs chunk deletion and configured replacements under a total check budget. `review.py` inventories what remains. `replay.py` is copied into the export and independently checks the selected signature. The source fixtures are not edited.
 
 The manifest is version 1. Each `inputs` entry has a unique name, sibling CSV path and `format: csv`. The command is an argument array containing `{python}`, `{script}`, and a `{input:name}` token for each input. Other literal arguments are passed as written. `failure` has a nonzero `exit_code` and `stderr_regex`. `timeout_seconds` defaults to 5 and is capped at 120. `max_checks` defaults to 200 and is capped at 10,000. `replacements` is an optional list of named groups with `table.column` references. The [example case](../examples/join_fanout/case.json) is the executable contract.
 
-Candidate outcomes are `selected_failure`, `pass`, `different_failure`, `timeout`, or `execution_error`. Only `selected_failure` can be retained. The report records initial and final row counts, number of checks, budget exhaustion, each replacement decision, and all candidate outcomes. It does not print command stderr or row values, since those may contain private data. The exported fixture and script themselves still require direct inspection.
+Candidate outcomes are `selected_failure`, `pass`, `different_failure`, `timeout`, or `execution_error`. Only `selected_failure` can be retained. The report records initial and final row counts, number of checks, budget exhaustion, each replacement decision, and all candidate outcomes. `review.md` and `review.json` inventory exported files, file hashes, CSV column counts and exact source-value matches, simple value-shape cues, and line references in code and manifest. Neither report prints command stderr or row values, since those may contain private data. The exported fixture and script themselves still require direct inspection.
 
 **Trust boundary:** This is a local developer tool that deliberately executes the case script. Temporary folders prevent accidental modification of the provided CSVs but do not restrict filesystem, network, or credentials accessible to the script. It is not safe to run an untrusted reproduction script. The eventual product needs a documented isolation mode and explicit consent before any remote model call. No data leaves this prototype through a product service.
 
@@ -77,14 +77,14 @@ The fictional `join_fanout` case uses Python's SQLite to sum order amounts after
 
 The included 10-order, 6-profile fixture reduces to one order and two profiles. Replacing `amount_cents` with a text token removes the overcount and is rejected. Replacing customer identifiers preserves the equality relationship and selected failure. The recipient script checks the final folder without BugSeed. Run the commands in [README.md](../README.md) to inspect this behavior locally.
 
-Six tests currently cover the happy path, wrong failure, wrong signature, tampered replay, budget exhaustion and timeout handling. These are assistant implementation tests, not evidence that Kishan has used the tool, that private data can be safely shared, or that external users want it.
+Seven tests currently cover the happy path, wrong failure, wrong signature, tampered replay, budget exhaustion, timeout handling and review cues. The [first five-case benchmark](../benchmarks/BENCHMARK_2026-11-10.md) found four supported reductions and one CSV fidelity failure; its simple comparator reached the same row counts. These are assistant implementation tests and synthetic benchmark results, not evidence that Kishan has used the tool, that private data can be safely shared, or that external users want it.
 
 ## 7. Roadmap and decision gates
 
 | Stage | Work | Exit gate |
 | --- | --- | --- |
 | 0. Current prototype | Local CSV reducer, explicit oracle, verified replacements, export | Demo and automated tests pass on Windows |
-| 1. Benchmark | Curate ten openly shareable deterministic cases across joins, nulls, parsing and nested JSON; record baselines with Shrink Ray, dfshrink or direct manual reduction | At least eight of ten preserve selected failure; document unsuccessful cases |
+| 1. Benchmark (in progress) | Five new fictional cases tested; continue toward ten openly shareable deterministic cases and compare with established reducers | At least eight of ten preserve selected failure; document unsuccessful cases |
 | 2. Usability | Case generator, structured result-mismatch oracle, better errors and budget report | Three independent users can author a case and get useful output |
 | 3. Coverage | JSON record/key reduction, typed replacement, dependency capture and fresh environment replay | Demonstrated on held-out cases and Windows/Linux CI |
 | 4. Optional agent | Local or opt-in model suggests bounded transformations, each executed before acceptance | Measured benefit over deterministic strategies, with privacy flow reviewed |

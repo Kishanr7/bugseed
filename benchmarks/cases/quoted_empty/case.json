@@ -1,0 +1,1 @@
+{"version":1,"script":"reproduce.py","command":["{python}","{script}","{input:values}"],"inputs":[{"name":"values","path":"values.csv","format":"csv"}],"failure":{"exit_code":1,"stderr_regex":"^BUGSEED:QUOTED_EMPTY_LOST$"},"max_checks":120}

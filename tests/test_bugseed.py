@@ -91,6 +91,22 @@ class BugSeedTests(unittest.TestCase):
         with self.assertRaisesRegex(CaseError, "timeout"):
             run_case(self.manifest, self.root / "export")
 
+    def test_review_flags_retained_email_without_copying_its_value(self):
+        source = ROOT / "benchmarks" / "cases" / "json_payload"
+        shutil.copytree(source, self.case_dir, dirs_exist_ok=True)
+        with (self.case_dir / "reproduce.py").open("a", encoding="utf-8") as handle:
+            handle.write('\nAPI_KEY = "fictional_test_value"\n')
+        out = self.root / "export"
+        run_case(self.manifest, out)
+        review = json.loads((out / "review.json").read_text())
+        notes = next(column for column in review["columns"] if column["column"] == "note")
+        self.assertEqual(notes["value_cues"]["email_shape"], 1)
+        self.assertEqual(notes["source_matching_cells"], 1)
+        self.assertNotIn("owner@example.invalid", (out / "review.md").read_text())
+        self.assertTrue(any("credential_word" in item["cues"] for item in review["code_and_manifest_cues"]))
+        self.assertNotIn("fictional_test_value", (out / "review.md").read_text())
+        self.assertTrue((out / "report.json").is_file())
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -1,0 +1,195 @@
+{
+  "python": "3.13.15",
+  "platform": "Windows-11-10.0.26200-SP0",
+  "case_origin": "New fictional cases authored after the first prototype; not independent users or real private bugs. quoted_empty adapts a CSV representation distinction from DuckDB issue 25501 without testing DuckDB itself.",
+  "results": [
+    {
+      "case": "event_order",
+      "original_rows": {
+        "events": 8
+      },
+      "raw_source_matches": true,
+      "bugseed": {
+        "status": "selected_failure",
+        "checks": 8,
+        "seconds": 0.435,
+        "output_rows": {
+          "events": 2
+        },
+        "replay_passed": true,
+        "witness_passed": true,
+        "witness_rule": "same entity has update before creation",
+        "review_columns": 3,
+        "review_source_matching_cells": 4,
+        "review_code_cues": 0,
+        "review_value_cues": {},
+        "replacement_decisions": [
+          {
+            "group": "entity",
+            "accepted": true
+          }
+        ]
+      },
+      "one_row_baseline": {
+        "status": "selected_failure",
+        "checks": 10,
+        "seconds": 0.399,
+        "output_rows": {
+          "events": 2
+        }
+      },
+      "alternative_witness_matches_signature": null
+    },
+    {
+      "case": "decimal_pair",
+      "original_rows": {
+        "amounts": 6
+      },
+      "raw_source_matches": true,
+      "bugseed": {
+        "status": "selected_failure",
+        "checks": 11,
+        "seconds": 0.535,
+        "output_rows": {
+          "amounts": 2
+        },
+        "replay_passed": true,
+        "witness_passed": true,
+        "witness_rule": "original 0.1 and 0.2 pair survives",
+        "review_columns": 2,
+        "review_source_matching_cells": 2,
+        "review_code_cues": 0,
+        "review_value_cues": {},
+        "replacement_decisions": [
+          {
+            "group": "amount",
+            "accepted": false
+          },
+          {
+            "group": "invoice",
+            "accepted": true
+          }
+        ]
+      },
+      "one_row_baseline": {
+        "status": "selected_failure",
+        "checks": 8,
+        "seconds": 0.339,
+        "output_rows": {
+          "amounts": 2
+        }
+      },
+      "alternative_witness_matches_signature": null
+    },
+    {
+      "case": "json_payload",
+      "original_rows": {
+        "messages": 5
+      },
+      "raw_source_matches": true,
+      "bugseed": {
+        "status": "selected_failure",
+        "checks": 8,
+        "seconds": 0.382,
+        "output_rows": {
+          "messages": 1
+        },
+        "replay_passed": true,
+        "witness_passed": true,
+        "witness_rule": "nested null survives",
+        "review_columns": 4,
+        "review_source_matching_cells": 3,
+        "review_code_cues": 0,
+        "review_value_cues": {
+          "payload": {
+            "long_compact_value": 1
+          },
+          "note": {
+            "email_shape": 1
+          }
+        },
+        "replacement_decisions": [
+          {
+            "group": "payload",
+            "accepted": false
+          },
+          {
+            "group": "sender",
+            "accepted": true
+          }
+        ]
+      },
+      "one_row_baseline": {
+        "status": "selected_failure",
+        "checks": 7,
+        "seconds": 0.256,
+        "output_rows": {
+          "messages": 1
+        }
+      },
+      "alternative_witness_matches_signature": null
+    },
+    {
+      "case": "orphan_reference",
+      "original_rows": {
+        "payments": 5,
+        "accounts": 3
+      },
+      "raw_source_matches": true,
+      "bugseed": {
+        "status": "selected_failure",
+        "checks": 10,
+        "seconds": 0.444,
+        "output_rows": {
+          "payments": 1,
+          "accounts": 0
+        },
+        "replay_passed": true,
+        "witness_passed": true,
+        "witness_rule": "original orphan payment amount survives",
+        "review_columns": 5,
+        "review_source_matching_cells": 1,
+        "review_code_cues": 0,
+        "review_value_cues": {},
+        "replacement_decisions": [
+          {
+            "group": "account",
+            "accepted": true
+          },
+          {
+            "group": "reference",
+            "accepted": true
+          }
+        ]
+      },
+      "one_row_baseline": {
+        "status": "selected_failure",
+        "checks": 10,
+        "seconds": 0.348,
+        "output_rows": {
+          "payments": 1,
+          "accounts": 0
+        }
+      },
+      "alternative_witness_matches_signature": true
+    },
+    {
+      "case": "quoted_empty",
+      "original_rows": {
+        "values": 3
+      },
+      "raw_source_matches": true,
+      "bugseed": {
+        "status": "unsupported",
+        "reason": "baseline does not match selected failure: pass",
+        "seconds": 0.023
+      },
+      "one_row_baseline": {
+        "status": "baseline_mismatch",
+        "checks": 1,
+        "seconds": 0.027
+      },
+      "alternative_witness_matches_signature": null
+    }
+  ]
+}

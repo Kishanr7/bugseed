@@ -1,0 +1,6 @@
+message_id,sender_email,payload,note
+1,first@example.invalid,"{""items"":[1,2]}",ordinary
+2,second@example.invalid,"{""items"":[3]}",ordinary
+3,owner@example.invalid,"{""items"":[{""value"":null}]}",owner@example.invalid
+4,fourth@example.invalid,"{""items"":[]}",ordinary
+5,fifth@example.invalid,"{""items"":[8,9]}",ordinary
