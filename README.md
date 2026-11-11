@@ -4,7 +4,29 @@ BugSeed turns a data-dependent failure into a smaller, replayable example. This 
 
 Start with the [private v1 status](docs/V1_STATUS.md) for the implemented workflow, measured evidence, and remaining decision gates.
 
-The [product direction and credit decision](docs/PRODUCT_DIRECTION.md) compares BugSeed with a differential debugger, BackfillGuard and Spark Regression CI. The [market assessment](docs/MARKET_ASSESSMENT.md) explains likely users, repeat use, competitors, and validation gates. The motivating problem, planned user experience, feature map, architecture, risks, and release gates are in [docs/PRODUCT_SPEC.md](docs/PRODUCT_SPEC.md). The [private pilot guide](docs/PILOT_GUIDE.md) defines the independent authoring test but has not been run. The [differential benchmark](benchmarks/DIFFERENTIAL_2026-11-11.md) reports three local before/after examples and two Spark proofs. The [fictional-case benchmark](benchmarks/BENCHMARK_2026-11-10.md) records five other cases and the quote-fidelity fix. The [public upstream benchmark](benchmarks/PUBLIC_CASES.md) records three pinned DuckDB runs and a `dfshrink` comparison. The earlier research and feasibility experiments are in `../outputs/idea-research-2026-11-09/`.
+## See it work in three commands
+
+After installing this private checkout in an isolated Python 3.11+ environment:
+
+```powershell
+bugseed-new-differential --example null --out my-first-case
+bugseed-check my-first-case/case.json
+bugseed my-first-case/case.json --out my-first-export
+```
+
+The first command creates a safe fictional missing-value regression. The second
+should say `READY`; the third shows the row reduction and exact paths for review
+and replay. Run `python my-first-export/replay.py`, then open
+`my-first-export/review.md`. Try `--example duplicates` or `--example filter`
+for other fictional cases; `filter` infers JSONL. Default output is written for
+people. Add `--json` to `bugseed-check` or `bugseed` for automation.
+
+To author a real permitted case, omit `--example`. The generated
+`START_HERE.md` points to the only three things to edit: the fixture and the two
+`transform()` functions. The comparator and manifest are plumbing unless the
+case needs a different contract.
+
+The [product direction and credit decision](docs/PRODUCT_DIRECTION.md) compares BugSeed with a differential debugger, BackfillGuard and Spark Regression CI. The [market assessment](docs/MARKET_ASSESSMENT.md) explains likely users, repeat use, competitors, and validation gates. The motivating problem, planned user experience, feature map, architecture, risks, and release gates are in [docs/PRODUCT_SPEC.md](docs/PRODUCT_SPEC.md). The [synthetic usability trials](usability/SYNTHETIC_TRIALS.md) record three isolated first-use and three repeat-use workflows; the [edge-case report](usability/EDGE_CASES.md) records adversarial paths and defects. Neither is human validation. The [private pilot guide](docs/PILOT_GUIDE.md) defines the independent authoring test but has not been run. The [differential benchmark](benchmarks/DIFFERENTIAL_2026-11-11.md) reports three local before/after examples and two Spark proofs. The [fictional-case benchmark](benchmarks/BENCHMARK_2026-11-10.md) records five other cases and the quote-fidelity fix. The [public upstream benchmark](benchmarks/PUBLIC_CASES.md) records three pinned DuckDB runs and a `dfshrink` comparison. The earlier research and feasibility experiments are in `../outputs/idea-research-2026-11-09/`.
 
 ## Try the fictional demo
 
@@ -23,7 +45,7 @@ The demo starts with 10 orders and 6 profiles. It should export 1 order and 2 pr
 
 Run the checks with `python -m unittest discover -s tests -v`.
 
-To start a new before/after case after an isolated install, run `bugseed-new-differential --out PATH_TO_NEW_FOLDER`; add `--format jsonl` for JSON Lines instead of CSV. It creates a runnable equal baseline, a manifest, fictional fixture, two small wrappers, the duplicate-sensitive comparator and `START_HERE.md`. It never overwrites an existing path. Edit the two `transform()` functions and fixture until the comparator reports the intended difference; BugSeed deliberately refuses to reduce the untouched equal starter.
+To start a new before/after case after an isolated install, run `bugseed-new-differential --out PATH_TO_NEW_FOLDER`; add `--format jsonl` for JSON Lines instead of CSV. It creates a runnable equal baseline, a manifest, fictional fixture, two small wrappers, the duplicate-sensitive comparator and `START_HERE.md`. It never overwrites an existing path. Edit the two `transform()` functions and fixture until `bugseed-check` says `READY`; BugSeed deliberately refuses to reduce the untouched equal starter.
 
 Run `bugseed-check PATH_TO_CASE/case.json` before reduction. It validates the manifest, executes the trusted baseline once, reports only the classified outcome and record counts, and exits 0 only when the exact selected failure is ready. It does not reduce or export data. Exit 1 means the valid case passed or produced a different outcome; exit 2 means validation or execution setup failed.
 

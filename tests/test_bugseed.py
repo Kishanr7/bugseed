@@ -6,6 +6,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import Mock, patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -388,6 +389,72 @@ class BugSeedTests(unittest.TestCase):
         self.assertEqual(json.loads(run.stdout)["kind"], "equal")
         with self.assertRaisesRegex(ValueError, "unsupported starter format"):
             create_scaffold(self.root / "bad-starter", "parquet")
+
+    def test_ready_examples_check_reduce_review_and_replay(self):
+        for example, input_format in (("null", "csv"), ("duplicates", "csv"),
+                                      ("filter", "jsonl")):
+            with self.subTest(example=example):
+                starter = self.root / f"starter-{example}"
+                export = self.root / f"export-{example}"
+                create_scaffold(starter, input_format, example)
+                self.assertTrue(check_case(starter / "case.json")["ready_to_reduce"])
+                report = run_case(starter / "case.json", export)
+                self.assertEqual(report["final_result"], "selected_failure")
+                self.assertTrue((export / "review.md").is_file())
+                replay = subprocess.run([sys.executable, str(export / "replay.py")],
+                                        cwd=export, capture_output=True, text=True,
+                                        check=False)
+                self.assertEqual(replay.returncode, 0, replay.stderr)
+
+    def test_check_cli_is_readable_and_json_remains_available(self):
+        human = subprocess.run([sys.executable, str(ROOT / "bugseed_check.py"),
+                                str(self.manifest)], capture_output=True, text=True,
+                               check=False)
+        self.assertEqual(human.returncode, 0, human.stderr)
+        self.assertIn("BugSeed case: READY", human.stdout)
+        machine = subprocess.run([sys.executable, str(ROOT / "bugseed_check.py"),
+                                  str(self.manifest), "--json"], capture_output=True,
+                                 text=True, check=False)
+        self.assertEqual(machine.returncode, 0, machine.stderr)
+        self.assertTrue(json.loads(machine.stdout)["ready_to_reduce"])
+
+    def test_export_is_atomic_when_review_generation_fails(self):
+        export = self.root / "atomic-export"
+        with patch("bugseed.write_review", side_effect=RuntimeError("synthetic review failure")):
+            with self.assertRaisesRegex(RuntimeError, "synthetic review failure"):
+                run_case(self.manifest, export)
+        self.assertFalse(export.exists())
+        self.assertEqual(list(self.root.glob(".atomic-export-building-*")), [])
+
+    def test_export_staging_is_removed_on_keyboard_interrupt(self):
+        export = self.root / "interrupted-export"
+        with patch("bugseed.write_review", side_effect=KeyboardInterrupt):
+            with self.assertRaises(KeyboardInterrupt):
+                run_case(self.manifest, export)
+        self.assertFalse(export.exists())
+        self.assertEqual(list(self.root.glob(".interrupted-export-building-*")), [])
+
+    def test_candidate_process_tree_is_terminated_on_keyboard_interrupt(self):
+        case, tables = load_case(self.manifest)
+        process = Mock(pid=999999)
+        process.communicate.side_effect = KeyboardInterrupt
+        with patch("bugseed.subprocess.Popen", return_value=process), \
+                patch("bugseed.terminate_process_tree") as terminate:
+            with self.assertRaises(KeyboardInterrupt):
+                observe(self.case_dir, case, tables)
+        terminate.assert_called_once_with(process)
+
+    def test_scaffold_rejects_unexpected_transform_keys_instead_of_hiding_them(self):
+        starter = self.root / "shape-starter"
+        create_scaffold(starter)
+        after = (starter / "after.py").read_text(encoding="utf-8")
+        after = after.replace("return rows", "return [dict(row, surprise='value') for row in rows]", 1)
+        (starter / "after.py").write_text(after, encoding="utf-8")
+        run = subprocess.run([sys.executable, "differential.py", "before.py", "after.py",
+                              "records.csv"], cwd=starter, capture_output=True, text=True,
+                             check=False)
+        self.assertEqual(run.returncode, 2)
+        self.assertIn("BUGSEED:DIFFERENTIAL_RUN_ERROR:RuntimeError", run.stderr)
 
     def test_check_case_reports_ready_and_nonmatching_baselines_without_values(self):
         ready = check_case(self.manifest)

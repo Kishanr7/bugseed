@@ -27,7 +27,7 @@ jobs:
       - name: Run integration tests
         run: python -m unittest discover -s tests -v
       - name: Compile Python sources
-        run: python -m compileall -q bugseed.py bugseed_check.py bugseed_scaffold.py review.py replay.py tests examples experiments docs_site
+        run: python -m compileall -q bugseed.py bugseed_check.py bugseed_scaffold.py review.py replay.py tests examples experiments docs_site usability
       - name: Exercise installed scaffold command
         run: |
           bugseed-check examples/join_fanout/case.json
@@ -35,6 +35,18 @@ jobs:
           python .ci-starter/differential.py .ci-starter/before.py .ci-starter/after.py .ci-starter/records.csv
           bugseed-new-differential --format jsonl --out .ci-jsonl-starter
           python .ci-jsonl-starter/differential.py .ci-jsonl-starter/before.py .ci-jsonl-starter/after.py .ci-jsonl-starter/records.jsonl
+          bugseed-new-differential --example null --out .ci-null-example
+          bugseed-check .ci-null-example/case.json
+          bugseed .ci-null-example/case.json --out .ci-null-export
+          python .ci-null-export/replay.py
+          bugseed-new-differential --example filter --out .ci-filter-example
+          bugseed-check .ci-filter-example/case.json
+          bugseed .ci-filter-example/case.json --out .ci-filter-export
+          python .ci-filter-export/replay.py
+      - name: Run isolated usability and edge paths
+        run: |
+          python usability/run_synthetic_trials.py
+          python usability/run_edge_cases.py
       - name: Rebuild and validate local browser documentation
         run: |
           python docs_site/build.py

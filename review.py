@@ -67,7 +67,9 @@ def inventory(case: dict, current: dict, source: dict, output: Path) -> dict:
                                  if pattern.search(value))
                 json_paths.append({"file": entry["path"], "path": path,
                                    "values": len(values), "distinct_values": len(set(values)),
-                                   "source_matching_values": sum(value in source_by_path[path] for value in values),
+                                   "source_matching_values": sum(
+                                       value in source_by_path.get(path, set()) for value in values
+                                   ),
                                    "path_name_cue": bool(NAME_CUE.search(path)),
                                    "value_cues": dict(sorted(counts.items()))})
             continue

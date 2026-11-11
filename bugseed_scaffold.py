@@ -22,6 +22,10 @@ with open(sys.argv[1], newline="", encoding="utf-8") as handle:
     rows = [dict(row) for row in reader]
     columns = reader.fieldnames or []
 result = transform(rows)
+if not isinstance(result, list) or not all(isinstance(row, dict) for row in result):
+    raise ValueError("transform() must return a list of dictionaries")
+if any(set(row) != set(columns) for row in result):
+    raise ValueError("transform output keys must match the input columns; use a custom wrapper for schema changes")
 print(json.dumps({"schema": [[column, "text"] for column in columns],
                   "rows": [[row.get(column) for column in columns] for row in result]}))
 '''
@@ -43,6 +47,10 @@ if not all(isinstance(row, dict) for row in rows):
     raise ValueError("JSONL records must be objects")
 columns = sorted({key for row in rows for key in row})
 result = transform(rows)
+if not isinstance(result, list) or not all(isinstance(row, dict) for row in result):
+    raise ValueError("transform() must return a list of dictionaries")
+if any(set(row) != set(columns) for row in result):
+    raise ValueError("transform output keys must match the input fields; use a custom wrapper for schema changes")
 print(json.dumps({"schema": [[column, "json"] for column in columns],
                   "rows": [[row.get(column) for column in columns] for row in result]}))
 '''
@@ -113,20 +121,106 @@ if __name__ == "__main__":
 
 START = '''# Start here
 
+This folder is one BugSeed case. You only need to edit the fixture and the two
+`transform()` functions. The other files are plumbing.
+
 1. Replace `{fixture}` with a small permitted {format_name} fixture. Keep the filename or update `case.json`.
-2. Edit only `transform()` in `before.py` and `after.py` first. Each script must emit exactly one JSON object with ordered `schema` and `rows`.
-3. Run `python differential.py before.py after.py {fixture}`.
-   - Exit 1 with `BUGSEED:OUTPUT_DIFFERENCE:rows` means the starter oracle is ready.
-   - If the intended change is schema-only, change `case.json` from `rows` to `schema`.
-   - Exit 0 means the transformations are still equal. Exit 2 is a wrapper/runner problem, not a selected difference.
-4. Run `python bugseed.py PATH_TO_THIS_FOLDER/case.json --out PATH_TO_NEW_EXPORT` from a source checkout, or use the installed `bugseed` command.
-5. Inspect every exported file and run `python replay.py`. This is trusted local code, not a sandbox or privacy certification.
+2. Edit only `transform()` in `before.py` and `after.py` first.
+3. Run these commands from any terminal:
+
+   ```text
+   bugseed-check "{case_path}"
+   bugseed "{case_path}" --out "{export_path}"
+   python "{replay_path}"
+   ```
+
+`bugseed-check` says READY only when the full fixture has the selected row
+difference. If it says NOT READY, run `python differential.py before.py after.py
+{fixture}` for the lower-level reason. Exit 0 means equal; exit 1 plus
+`BUGSEED:OUTPUT_DIFFERENCE:rows` is the selected difference; exit 2 is a wrapper
+problem. For a schema-only change, change `rows` to `schema` in `case.json`.
+
+After reduction, inspect `review.md` and every exported file before sharing.
+This executes trusted local code; it is not a sandbox or privacy certification.
 
 The starter is deliberately an equal identity transform. BugSeed must refuse to reduce it until you author a real selected difference. Do not use secrets, production extracts, or code you cannot share.
 '''
 
+READY_START = '''# Start here
 
-def create_scaffold(output: Path, input_format: str = "csv") -> None:
+This is a ready-to-run fictional `{example}` example. It contains no private
+data. Use it to learn the workflow before adapting a real permitted case.
+
+Run these three commands:
+
+```text
+bugseed-check "{case_path}"
+bugseed "{case_path}" --out "{export_path}"
+python "{replay_path}"
+```
+
+Expected flow: READY → export created → REPLAY PASSED. Then open the exported
+`review.md` and inspect every file. To adapt the example, edit only the fixture
+and the two `transform()` functions first. Never use secrets, production
+extracts, or code you cannot share.
+'''
+
+
+EXAMPLES = {
+    "null": {
+        "format": "csv",
+        "fixture": "record_id,discount\na,10\nb,\nc,5\n",
+        "before": '''def transform(rows):
+    # Original behavior: missing discounts became the string "0".
+    return [dict(row, discount=row["discount"] or "0") for row in rows]
+''',
+        "after": '''def transform(rows):
+    # Refactor behavior: missing discounts remain missing.
+    return rows
+''',
+    },
+    "duplicates": {
+        "format": "csv",
+        "fixture": "record_id,event\na,open\na,open\nb,close\n",
+        "before": '''def transform(rows):
+    # Original behavior: one output per record identifier.
+    return list({row["record_id"]: row for row in rows}.values())
+''',
+        "after": '''def transform(rows):
+    # Refactor behavior: duplicate records pass through.
+    return rows
+''',
+    },
+    "filter": {
+        "format": "jsonl",
+        "fixture": ('{"record_id":"a","active":true}\n'
+                    '{"record_id":"b","active":false}\n'
+                    '{"record_id":"c","active":true}\n'),
+        "before": '''def transform(rows):
+    # Original behavior: inactive records are removed.
+    return [row for row in rows if row.get("active")]
+''',
+        "after": '''def transform(rows):
+    # Refactor behavior: all records pass through.
+    return rows
+''',
+    },
+}
+
+
+def apply_transform(template: str, body: str) -> str:
+    start = template.index("def transform(rows):")
+    end = template.index("\n\n\nwith open", start)
+    return template[:start] + body.rstrip() + template[end:]
+
+
+def create_scaffold(output: Path, input_format: str = "csv", example: str | None = None) -> None:
+    if example not in {None, *EXAMPLES}:
+        raise ValueError(f"unsupported example: {example}")
+    if example:
+        expected_format = EXAMPLES[example]["format"]
+        if input_format != expected_format:
+            raise ValueError(f"example {example!r} requires --format {expected_format}")
     if input_format not in {"csv", "jsonl"}:
         raise ValueError(f"unsupported starter format: {input_format}")
     if output.exists():
@@ -145,27 +239,46 @@ def create_scaffold(output: Path, input_format: str = "csv") -> None:
     }
     (output / "case.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
     transform = CSV_TRANSFORM if input_format == "csv" else JSONL_TRANSFORM
-    (output / "before.py").write_text(transform, encoding="utf-8")
-    (output / "after.py").write_text(transform, encoding="utf-8")
+    before = transform
+    after = transform
+    if example:
+        before = apply_transform(transform, EXAMPLES[example]["before"])
+        after = apply_transform(transform, EXAMPLES[example]["after"])
+    (output / "before.py").write_text(before, encoding="utf-8")
+    (output / "after.py").write_text(after, encoding="utf-8")
     (output / "differential.py").write_text(RUNNER, encoding="utf-8")
-    fixture_text = ("record_id,value\nexample,replace-me\n" if input_format == "csv"
-                    else '{"record_id":"example","value":"replace-me"}\n')
+    fixture_text = (EXAMPLES[example]["fixture"] if example else
+                    ("record_id,value\nexample,replace-me\n" if input_format == "csv"
+                     else '{"record_id":"example","value":"replace-me"}\n'))
     (output / fixture).write_text(fixture_text, encoding="utf-8")
-    (output / "START_HERE.md").write_text(
-        START.format(fixture=fixture, format_name=input_format.upper()), encoding="utf-8")
+    case_path = (output / "case.json").resolve()
+    export_path = output.resolve().parent / f"{output.name}-export"
+    replay_path = export_path / "replay.py"
+    guide = (READY_START.format(example=example, case_path=case_path,
+                                export_path=export_path, replay_path=replay_path)
+             if example else START.format(fixture=fixture, format_name=input_format.upper(),
+                                          case_path=case_path, export_path=export_path,
+                                          replay_path=replay_path))
+    (output / "START_HERE.md").write_text(guide, encoding="utf-8")
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", required=True, type=Path, help="new starter folder")
-    parser.add_argument("--format", choices=("csv", "jsonl"), default="csv",
-                        help="fixture format (default: csv)")
+    parser.add_argument("--format", choices=("csv", "jsonl"),
+                        help="fixture format (default: csv; inferred for examples)")
+    parser.add_argument("--example", choices=tuple(EXAMPLES),
+                        help="create a ready fictional case: null, duplicates, or filter")
     args = parser.parse_args()
+    input_format = args.format or (EXAMPLES[args.example]["format"] if args.example else "csv")
     try:
-        create_scaffold(args.out.resolve(), args.format)
+        create_scaffold(args.out.resolve(), input_format, args.example)
     except (OSError, ValueError) as error:
         parser.exit(2, f"BugSeed scaffold: {error}\n")
-    print(args.out.resolve())
+    mode = f"ready fictional {args.example} example" if args.example else "empty authoring template"
+    print(f"Created {mode}: {args.out.resolve()}")
+    print(f"Read: {args.out.resolve() / 'START_HERE.md'}")
+    print(f"Next: bugseed-check \"{args.out.resolve() / 'case.json'}\"")
     return 0
 
 

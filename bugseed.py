@@ -11,8 +11,10 @@ from copy import deepcopy
 import csv
 import json
 from dataclasses import dataclass
+import os
 from pathlib import Path
 import re
+import signal
 import shutil
 import subprocess
 import sys
@@ -183,6 +185,22 @@ def write_tables(root: Path, case: dict, tables: dict[str, Table]) -> None:
                     handle.write(original)
 
 
+def terminate_process_tree(process: subprocess.Popen) -> None:
+    """Best-effort termination for a case runner and any child transforms."""
+    if os.name == "nt":
+        subprocess.run(["taskkill", "/F", "/T", "/PID", str(process.pid)],
+                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                       check=False)
+    else:
+        try:
+            os.killpg(process.pid, signal.SIGKILL)
+        except ProcessLookupError:
+            pass
+    if process.poll() is None:
+        process.kill()
+    process.communicate()
+
+
 def observe(root: Path, case: dict, tables: dict[str, Table]) -> str:
     with tempfile.TemporaryDirectory(prefix="bugseed-check-") as directory:
         sandbox = Path(directory)
@@ -194,14 +212,23 @@ def observe(root: Path, case: dict, tables: dict[str, Table]) -> str:
         tokens.update({"{input:" + entry["name"] + "}": entry["path"] for entry in case["inputs"]})
         command = [tokens.get(part, part) for part in case["command"]]
         try:
-            run = subprocess.run(command, cwd=sandbox, capture_output=True, text=True,
-                                 timeout=case.get("timeout_seconds", 5), check=False)
-        except subprocess.TimeoutExpired:
-            return "timeout"
+            run = subprocess.Popen(
+                command, cwd=sandbox, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                text=True, start_new_session=os.name != "nt",
+                creationflags=(subprocess.CREATE_NEW_PROCESS_GROUP if os.name == "nt" else 0),
+            )
         except OSError:
             return "execution_error"
+        try:
+            stdout, stderr = run.communicate(timeout=case.get("timeout_seconds", 5))
+        except subprocess.TimeoutExpired:
+            terminate_process_tree(run)
+            return "timeout"
+        except BaseException:
+            terminate_process_tree(run)
+            raise
     failure = case["failure"]
-    if run.returncode == failure["exit_code"] and re.search(failure["stderr_regex"], run.stderr):
+    if run.returncode == failure["exit_code"] and re.search(failure["stderr_regex"], stderr):
         return "selected_failure"
     if run.returncode == 0:
         return "pass"
@@ -371,15 +398,6 @@ def run_case(manifest: Path, output: Path,
     checks += 1
     if final_result != "selected_failure":
         raise CaseError(f"final fresh replay failed: {final_result}")
-    output.mkdir(parents=True)
-    shutil.copy2(root / case["script"], output / case["script"])
-    for filename in case.get("files", []):
-        shutil.copy2(root / filename, output / filename)
-    if case.get("requirements"):
-        shutil.copy2(root / case["requirements"], output / case["requirements"])
-    write_tables(output, case, tables)
-    (output / "case.json").write_text(json.dumps(case, indent=2) + "\n", encoding="utf-8")
-    shutil.copy2(Path(__file__).with_name("replay.py"), output / "replay.py")
     report = {"source_rows": counts,
               "output_rows": {name: len(table.rows) for name, table in tables.items()},
               "checks": checks, "final_result": final_result,
@@ -390,15 +408,30 @@ def run_case(manifest: Path, output: Path,
               "history": history,
               "human_review_required": True, "review_file": "review.md",
               "review_required": "Inspect every exported fixture, script, and literal before sharing. A reproduced failure does not certify privacy or root cause."}
-    (output / "report.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
-    dependency_note = (f"Install the pinned dependencies in `{case['requirements']}` in a separate environment before replay.\n"
-                       if case.get("requirements") else "Dependencies beyond Python are not bundled by this prototype.\n")
-    (output / "README.md").write_text(
-        "# BugSeed reproduction package\n\n"
-        "Run `python replay.py` from this folder. It reruns the script and checks the selected failure.\n\n"
-        "Open `review.md`, then inspect every file before sharing. The package may still contain private data or code.\n"
-        + dependency_note, encoding="utf-8")
-    write_review(inventory(case, tables, source_tables, output), output)
+    output.parent.mkdir(parents=True, exist_ok=True)
+    staging = Path(tempfile.mkdtemp(prefix=f".{output.name}-building-", dir=output.parent))
+    try:
+        shutil.copy2(root / case["script"], staging / case["script"])
+        for filename in case.get("files", []):
+            shutil.copy2(root / filename, staging / filename)
+        if case.get("requirements"):
+            shutil.copy2(root / case["requirements"], staging / case["requirements"])
+        write_tables(staging, case, tables)
+        (staging / "case.json").write_text(json.dumps(case, indent=2) + "\n", encoding="utf-8")
+        shutil.copy2(Path(__file__).with_name("replay.py"), staging / "replay.py")
+        (staging / "report.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+        dependency_note = (f"Install the pinned dependencies in `{case['requirements']}` in a separate environment before replay.\n"
+                           if case.get("requirements") else "Dependencies beyond Python are not bundled by this prototype.\n")
+        (staging / "README.md").write_text(
+            "# BugSeed reproduction package\n\n"
+            "Run `python replay.py` from this folder. It reruns the script and checks the selected failure.\n\n"
+            "Open `review.md`, then inspect every file before sharing. The package may still contain private data or code.\n"
+            + dependency_note, encoding="utf-8")
+        write_review(inventory(case, tables, source_tables, staging), staging)
+        staging.rename(output)
+    except BaseException:
+        shutil.rmtree(staging, ignore_errors=True)
+        raise
     return report
 
 
@@ -406,12 +439,23 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("manifest", type=Path, help="path to case.json")
     parser.add_argument("--out", type=Path, required=True, help="new output folder")
+    parser.add_argument("--json", action="store_true", help="print machine-readable JSON")
     args = parser.parse_args()
     try:
         report = run_case(args.manifest, args.out.resolve())
     except (CaseError, OSError, ValueError, json.JSONDecodeError) as error:
         parser.exit(2, f"BugSeed: {error}\n")
-    print(json.dumps({key: value for key, value in report.items() if key != "history"}, indent=2))
+    summary = {key: value for key, value in report.items() if key != "history"}
+    if args.json:
+        print(json.dumps(summary, indent=2))
+    else:
+        print("BugSeed export created")
+        for name, source_count in report["source_rows"].items():
+            print(f"  {name}: {source_count} -> {report['output_rows'][name]} rows")
+        print(f"Checks: {report['checks']} | Fresh final check: confirmed")
+        print(f"Review first: {args.out.resolve() / 'review.md'}")
+        print(f"Replay: python \"{args.out.resolve() / 'replay.py'}\"")
+        print("Do not share until every exported file has been inspected.")
     return 0
 
 

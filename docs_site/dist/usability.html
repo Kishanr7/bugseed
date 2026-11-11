@@ -1,0 +1,80 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Synthetic usability trials · BugSeed</title><link rel="stylesheet" href="style.css"></head><body><div class="shell"><aside class="side"><div class="mark">BugSeed</div><small>Local project workspace</small><nav aria-label="Documents"><a href="index.html" class="">Dashboard</a><a href="overview.html" class="">Overview</a><a href="contributing.html" class="">Contributing safely</a><a href="security.html" class="">Security policy</a><a href="direction.html" class="">Where to invest</a><a href="market.html" class="">Who uses this?</a><a href="product.html" class="">Product specification</a><a href="status.html" class="">Private v1 status</a><a href="pilot.html" class="">Private pilot guide</a><a href="usability.html" class="active">Synthetic usability trials</a><a href="edges.html" class="">Edge cases and defects</a><a href="synthetic.html" class="">First benchmark</a><a href="public.html" class="">Public cases and reducers</a><a href="differential.html" class="">Differential benchmark</a><a href="review.html" class="">Sample export review</a></nav><div class="privacy">Private local files<br>No hosting or account connection</div></aside><main class="main"><div class="top"><span>Project evidence and design</span><span>12 November 2026 · local copy</span></div><div class="content"><article class="doc"><h1 id="synthetic-usability-trials">Synthetic usability trials</h1>
+<p><strong>Status:</strong> Assistant-authored workflow evidence from 12 November 2026. These
+are not independent people, external users, adoption, or proof that someone
+would return. The real human-pilot log remains empty.</p>
+<h2 id="why-run-these">Why run these</h2>
+<p>The first private v1 was technically usable but made a new user understand five
+generated files before seeing a successful result. Validation and reduction
+also printed raw JSON. These trials test whether the revised product path is
+readable and repeatable without weakening the oracle or export review.</p>
+<h2 id="three-isolated-first-use-paths">Three isolated first-use paths</h2>
+<p>Each synthetic path starts in a separate temporary directory and uses a
+different fictional case. Nothing is copied between them:</p>
+<table>
+<thead>
+<tr>
+<th>Trial</th>
+<th>First use</th>
+<th>Selected difference</th>
+<th>Format</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S01</td>
+<td>Missing-value handling</td>
+<td>missing discount preserved versus filled</td>
+<td>CSV</td>
+</tr>
+<tr>
+<td>S02</td>
+<td>Duplicate handling</td>
+<td>duplicate retained versus deduplicated</td>
+<td>CSV</td>
+</tr>
+<tr>
+<td>S03</td>
+<td>Filter behavior</td>
+<td>inactive record retained versus removed</td>
+<td>JSONL</td>
+</tr>
+</tbody>
+</table>
+<p>Each path creates a ready example, checks the full baseline, reduces it,
+creates <code>review.md</code>, and runs the standalone replay. The command path is:</p>
+<pre><code class="language-text">bugseed-new-differential --example null --out MY_CASE
+bugseed-check MY_CASE/case.json
+bugseed MY_CASE/case.json --out MY_EXPORT
+python MY_EXPORT/replay.py
+</code></pre>
+<p>Use <code>duplicates</code> or <code>filter</code> instead of <code>null</code>; the <code>filter</code> example infers
+JSONL automatically. Human-readable output is now the default. Add <code>--json</code> to
+<code>bugseed-check</code> or <code>bugseed</code> only for automation.</p>
+<h2 id="synthetic-repeat-use">Synthetic repeat use</h2>
+<p>Each isolated path then runs a second, different fictional case. This checks
+that a return path works mechanically and that no output directory or prior
+case state is reused. It is not behavioral repeat use because no person chose
+to return.</p>
+<p>The exact machine results are in
+<a href="../../usability/synthetic-results-2026-11-12.json"><code>synthetic-results-2026-11-12.json</code></a>. A
+fresh run is produced with:</p>
+<pre><code class="language-text">python usability/run_synthetic_trials.py
+</code></pre>
+<h2 id="usability-changes-driven-by-the-walkthroughs">Usability changes driven by the walkthroughs</h2>
+<ul>
+<li>Added three safe, ready examples so a first run begins with success rather
+  than an intentionally invalid equal baseline.</li>
+<li>Reduced the learning path to check, reduce, replay; comparator details are
+  now a troubleshooting path.</li>
+<li>Replaced raw JSON with readable status, row reduction, review, and replay
+  guidance. <code>--json</code> preserves stable automation output.</li>
+<li>Generated <code>START_HERE.md</code> uses absolute case/export paths to remove working
+  directory ambiguity.</li>
+<li>Kept the empty authoring template for real cases and kept all trust/privacy
+  warnings at the point of execution and export.</li>
+</ul>
+<h2 id="what-remains-unknown">What remains unknown</h2>
+<p>Only three real, permitted participants can answer whether the authoring
+contract is understandable without project-author help. Only an unprompted
+later case can establish repeat use. Synthetic passes must never be copied into
+<code>pilot/attempt-log.csv</code> or reported as a success ratio.</p></article></div><div class="footer">Generated from local Markdown and JSON. Rebuild after source changes.</div></main></div></body></html>

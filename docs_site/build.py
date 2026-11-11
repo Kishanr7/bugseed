@@ -28,6 +28,8 @@ PAGES = {
     ROOT / "docs" / "PRODUCT_SPEC.md": ("product.html", "Product specification"),
     ROOT / "docs" / "V1_STATUS.md": ("status.html", "Private v1 status"),
     ROOT / "docs" / "PILOT_GUIDE.md": ("pilot.html", "Private pilot guide"),
+    ROOT / "usability" / "SYNTHETIC_TRIALS.md": ("usability.html", "Synthetic usability trials"),
+    ROOT / "usability" / "EDGE_CASES.md": ("edges.html", "Edge cases and defects"),
     ROOT / "benchmarks" / "BENCHMARK_2026-11-10.md": ("synthetic.html", "First benchmark"),
     ROOT / "benchmarks" / "PUBLIC_CASES.md": ("public.html", "Public cases and reducers"),
     ROOT / "benchmarks" / "DIFFERENTIAL_2026-11-11.md": ("differential.html", "Differential benchmark"),
@@ -55,7 +57,7 @@ def frame(active: str, title: str, body: str) -> str:
             "<small>Local project workspace</small><nav aria-label=\"Documents\">"
             f"{navigation(active)}</nav><div class=\"privacy\">Private local files<br>No hosting or account connection</div>"
             "</aside><main class=\"main\"><div class=\"top\"><span>Project evidence and design</span>"
-            "<span>11 November 2026 · local copy</span></div>"
+            "<span>12 November 2026 · local copy</span></div>"
             f"<div class=\"content\">{body}</div><div class=\"footer\">Generated from local Markdown and JSON. Rebuild after source changes.</div>"
             "</main></div></body></html>")
 
@@ -87,10 +89,13 @@ def dashboard() -> str:
     public = json.loads((ROOT / "benchmarks" / "public-results-2026-11-11.json").read_text(encoding="utf-8"))["results"]
     passed = sum(item["bugseed"]["status"] == "selected_failure" and item["bugseed"].get("witness_passed") for item in synthetic)
     reduced = sum(item["output_rows"] < item["source_rows"] for item in public)
+    usability = json.loads((ROOT / "usability" / "synthetic-results-2026-11-12.json").read_text(encoding="utf-8"))["results"]
+    synthetic_paths = sum(item["baseline_ready"] and item["fresh_replay"] and item["review_created"] for item in usability)
+    edges = json.loads((ROOT / "usability" / "edge-results-2026-11-12.json").read_text(encoding="utf-8"))
     rows = "".join(f'<tr><td>{escape(item["case"].replace("_", " "))}</td><td>{sum(item["original_rows"].values())} → {sum(item["bugseed"].get("output_rows", {}).values())}</td><td>{item["bugseed"].get("checks", "—")}</td><td>{"Witness preserved" if item["bugseed"].get("witness_passed") else "Review"}</td></tr>' for item in synthetic)
     return f'''<div class="hero"><div class="eyebrow">Local research dashboard</div><h1>Turn a data bug into a case someone else can run.</h1><p>Browse the prototype, its measured results, and the remaining limitations. These pages are generated from the private local repository.</p></div>
-    <div class="grid"><div class="card"><strong>{passed} / {len(synthetic)}</strong><span>new fictional cases replayed with their intended witness</span></div><div class="card"><strong>{reduced} / {len(public)}</strong><span>public-issue-derived cases reduced; all replayed</span></div><div class="card"><strong>0</strong><span>external user pilots completed</span></div></div>
-    <div class="section"><h2>Start here</h2><div class="grid"><div class="card"><h3>What is usable now?</h3><p>One honest handoff across implementation, evidence and remaining gates.</p><a href="status.html">Read private v1 status →</a></div><div class="card"><h3>Where should we invest?</h3><p>The conditional differential debugger bet, alternatives and gates.</p><a href="direction.html">Read decision →</a></div><div class="card"><h3>Will people use it?</h3><p>Likely users, repeat-use risks, competitors, and evidence gates.</p><a href="market.html">Read assessment →</a></div></div><p><a href="differential.html">Read differential evidence →</a> · <a href="product.html">Read the product specification →</a> · <a href="pilot.html">Open the private pilot guide →</a> · <a href="public.html">Read public cases →</a> · <a href="review.html">Inspect a sample export →</a></p></div>
+    <div class="grid"><div class="card"><strong>{synthetic_paths} / {len(usability)}</strong><span>synthetic first/repeat workflows passed; not people</span></div><div class="card"><strong>{edges['passed']} / {edges['total']}</strong><span>adversarial workflow cases passed after fixes</span></div><div class="card"><strong>0</strong><span>external user pilots completed</span></div><div class="card"><strong>{passed} / {len(synthetic)}</strong><span>fictional reducer cases preserved their intended witness</span></div><div class="card"><strong>{reduced} / {len(public)}</strong><span>public-issue-derived cases materially reduced</span></div></div>
+    <div class="section"><h2>Start here</h2><div class="grid"><div class="card"><h3>What is usable now?</h3><p>One honest handoff across implementation, evidence and remaining gates.</p><a href="status.html">Read private v1 status →</a></div><div class="card"><h3>Try the clearer path</h3><p>Three fictional first uses and three isolated return paths.</p><a href="usability.html">Read usability trials →</a></div><div class="card"><h3>What broke?</h3><p>Adversarial cases, seven defects found, fixes and remaining boundaries.</p><a href="edges.html">Read defect report →</a></div></div><p><a href="market.html">Read market assessment →</a> · <a href="direction.html">Read investment decision →</a> · <a href="differential.html">Read differential evidence →</a> · <a href="product.html">Read the product specification →</a> · <a href="pilot.html">Open the private pilot guide →</a> · <a href="public.html">Read public cases →</a> · <a href="review.html">Inspect a sample export →</a></p></div>
     <div class="section"><h2>Fictional-case results</h2><div class="table-wrap"><table><thead><tr><th>Case</th><th>Rows</th><th>Checks</th><th>Outcome</th></tr></thead><tbody>{rows}</tbody></table></div><a href="synthetic.html">Methods and limitations →</a></div>
     <div class="section"><h2>Research boundary</h2><p class="note">The tool has not been tested on private user data or with independent users. A matching failure signature does not establish root cause or safe disclosure. The repository and this browser view remain local.</p></div>'''
 

@@ -1,0 +1,92 @@
+{
+  "evidence_type": "assistant-authored adversarial workflow test",
+  "external_users": 0,
+  "passed": 14,
+  "total": 14,
+  "results": [
+    {
+      "case": "equal starter is not ready",
+      "passed": true,
+      "expected": "pass / NOT READY",
+      "observed": "pass"
+    },
+    {
+      "case": "paths with spaces",
+      "passed": true,
+      "expected": "quoted guide/CLI commands and replay exit 0",
+      "observed": "check=0, reduce=0, replay=0, quoted=True"
+    },
+    {
+      "case": "existing export is preserved",
+      "passed": true,
+      "expected": "refuse without mutation",
+      "observed": "output already exists: C:\\Users\\Kishan\\AppData\\Local\\Temp\\bugseed-edge-cases-0j2wd7r_\\collision-export"
+    },
+    {
+      "case": "transform exception is not selected",
+      "passed": true,
+      "expected": "different_failure / NOT READY",
+      "observed": "different_failure"
+    },
+    {
+      "case": "unexpected output key is rejected",
+      "passed": true,
+      "expected": "different_failure, never silently ignored",
+      "observed": "different_failure"
+    },
+    {
+      "case": "invalid JSONL has a line number",
+      "passed": true,
+      "expected": "setup error identifies line 2",
+      "observed": "invalid JSONL record in records.jsonl:2: Expecting value"
+    },
+    {
+      "case": "ragged CSV is rejected",
+      "passed": true,
+      "expected": "setup error before execution",
+      "observed": "ragged CSV rows in records.csv"
+    },
+    {
+      "case": "timeout is not selected",
+      "passed": true,
+      "expected": "timeout / NOT READY",
+      "observed": "timeout"
+    },
+    {
+      "case": "empty JSON object is reviewable",
+      "passed": true,
+      "expected": "review path $ without crash",
+      "observed": "rows={'records': 1}, root_paths=1"
+    },
+    {
+      "case": "tiny budget is explicit",
+      "passed": true,
+      "expected": "export works but minimality is not claimed",
+      "observed": "budget_exhausted=True, minimal=False"
+    },
+    {
+      "case": "late export failure is atomic",
+      "passed": true,
+      "expected": "no final or staging folder",
+      "observed": "final_exists=False, staging=0"
+    },
+    {
+      "case": "interrupted export leaves no partial folder",
+      "passed": true,
+      "expected": "no final or staging folder",
+      "observed": "final_exists=False, staging=0"
+    },
+    {
+      "case": "non-ASCII path and fixture round-trip",
+      "passed": true,
+      "expected": "one-row export and replay exit 0",
+      "observed": "rows={'records': 1}, replay=0"
+    },
+    {
+      "case": "damaged export fails replay",
+      "passed": true,
+      "expected": "replay exit 1",
+      "observed": "replay=1"
+    }
+  ]
+}
