@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "script": "compare_versions.py",
+  "files": ["spark_version_job.py", "SETUP.md"],
+  "command": ["{python}", "{script}", "{input:records}"],
+  "inputs": [{"name": "records", "path": "records.csv", "format": "csv"}],
+  "failure": {
+    "exit_code": 1,
+    "stderr_regex": "BUGSEED:VERSION_OUTCOME_DIFFERENCE:success-to-CAST_INVALID_INPUT"
+  },
+  "timeout_seconds": 120,
+  "max_checks": 12
+}

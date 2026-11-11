@@ -11,6 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from bugseed import CaseError, load_case, run_case, write_tables  # noqa: E402
 from examples.differential.differential import ComparisonError, compare, decode_result  # noqa: E402
+from experiments.spark_version_ansi.compare_versions import classify  # noqa: E402
 
 
 class BugSeedTests(unittest.TestCase):
@@ -335,6 +336,15 @@ class BugSeedTests(unittest.TestCase):
         canonical = (ROOT / "examples" / "differential" / "differential.py").read_bytes()
         for folder in ("differential_join", "differential_duplicates"):
             self.assertEqual((ROOT / "examples" / folder / "differential.py").read_bytes(), canonical)
+
+    def test_cross_version_outcome_selects_only_documented_transition(self):
+        success = {"status": "ok", "schema": [["value", "int"]], "rows": [[None]]}
+        invalid_cast = {"status": "error", "error_class": "CAST_INVALID_INPUT"}
+        other_error = {"status": "error", "error_class": "ARITHMETIC_OVERFLOW"}
+        self.assertEqual(classify(success, invalid_cast), (
+            1, "BUGSEED:VERSION_OUTCOME_DIFFERENCE:success-to-CAST_INVALID_INPUT"))
+        self.assertEqual(classify(success, success), (0, None))
+        self.assertEqual(classify(success, other_error), (2, "BUGSEED:UNSELECTED_VERSION_DIFFERENCE"))
 
 
 if __name__ == "__main__":

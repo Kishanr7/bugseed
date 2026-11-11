@@ -1,0 +1,25 @@
+{
+  "origin": "assistant-authored fixture for an officially documented Spark default change",
+  "spark_versions": [
+    "3.5.7",
+    "4.2.0"
+  ],
+  "python_version": "3.11.9",
+  "source_rows": {
+    "records": 3
+  },
+  "output_rows": {
+    "records": 1
+  },
+  "checks": 7,
+  "reduction_seconds_one_local_run": 74.644,
+  "row_minimality_proven": true,
+  "standalone_replay_passed": true,
+  "malformed_and_repaired_controls_passed": true,
+  "selected_outcome": "Spark 3.5.7 success/NULL versus Spark 4.2.0 CAST_INVALID_INPUT",
+  "limits": [
+    "The fixture is authored for this experiment, not supplied by an independent user.",
+    "Each candidate starts both local Spark versions; this is a feasibility result, not a speed claim.",
+    "Only the documented ANSI-default cast behavior is selected; other version differences are rejected."
+  ]
+}

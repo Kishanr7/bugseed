@@ -1,0 +1,4 @@
+record_id,raw_value
+valid_a,10
+malformed,not-an-integer
+valid_b,20
