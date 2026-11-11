@@ -10,6 +10,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from bugseed import CaseError, load_case, observe, run_case, write_tables  # noqa: E402
+from bugseed_check import check_case  # noqa: E402
 from bugseed_scaffold import create_scaffold  # noqa: E402
 from examples.differential.differential import ComparisonError, compare, decode_result  # noqa: E402
 from experiments.spark_version_ansi.compare_versions import classify  # noqa: E402
@@ -387,6 +388,18 @@ class BugSeedTests(unittest.TestCase):
         self.assertEqual(json.loads(run.stdout)["kind"], "equal")
         with self.assertRaisesRegex(ValueError, "unsupported starter format"):
             create_scaffold(self.root / "bad-starter", "parquet")
+
+    def test_check_case_reports_ready_and_nonmatching_baselines_without_values(self):
+        ready = check_case(self.manifest)
+        self.assertTrue(ready["ready_to_reduce"])
+        self.assertEqual(ready["baseline_result"], "selected_failure")
+        self.assertEqual(ready["input_rows"], {"orders": 10, "profiles": 6})
+        self.assertNotIn("history", ready)
+        starter = self.root / "starter-check"
+        create_scaffold(starter)
+        equal = check_case(starter / "case.json")
+        self.assertFalse(equal["ready_to_reduce"])
+        self.assertEqual(equal["baseline_result"], "pass")
 
 
 if __name__ == "__main__":

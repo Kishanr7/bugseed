@@ -27,9 +27,10 @@ jobs:
       - name: Run integration tests
         run: python -m unittest discover -s tests -v
       - name: Compile Python sources
-        run: python -m compileall -q bugseed.py bugseed_scaffold.py review.py replay.py tests examples experiments docs_site
+        run: python -m compileall -q bugseed.py bugseed_check.py bugseed_scaffold.py review.py replay.py tests examples experiments docs_site
       - name: Exercise installed scaffold command
         run: |
+          bugseed-check examples/join_fanout/case.json
           bugseed-new-differential --out .ci-starter
           python .ci-starter/differential.py .ci-starter/before.py .ci-starter/after.py .ci-starter/records.csv
           bugseed-new-differential --format jsonl --out .ci-jsonl-starter

@@ -23,6 +23,8 @@ Run the checks with `python -m unittest discover -s tests -v`.
 
 To start a new before/after case after an isolated install, run `bugseed-new-differential --out PATH_TO_NEW_FOLDER`; add `--format jsonl` for JSON Lines instead of CSV. It creates a runnable equal baseline, a manifest, fictional fixture, two small wrappers, the duplicate-sensitive comparator and `START_HERE.md`. It never overwrites an existing path. Edit the two `transform()` functions and fixture until the comparator reports the intended difference; BugSeed deliberately refuses to reduce the untouched equal starter.
 
+Run `bugseed-check PATH_TO_CASE/case.json` before reduction. It validates the manifest, executes the trusted baseline once, reports only the classified outcome and record counts, and exits 0 only when the exact selected failure is ready. It does not reduce or export data. Exit 1 means the valid case passed or produced a different outcome; exit 2 means validation or execution setup failed.
+
 The [differential example](examples/differential/README.md) shows two transformation scripts on the same input. Its reusable runner compares schemas and duplicate-sensitive output rows, then BugSeed reduces the input while preserving the selected difference. The [differential benchmark](benchmarks/DIFFERENTIAL_2026-11-11.md) also records a controlled local PySpark 4.2 function proof, a documented Spark 3.5.7→4.2.0 ANSI-default proof, and two bounded persistent-worker optimizations. Engine errors are structured behavior while launch and runner failures remain separate; final verification and exported replay still use fresh processes. A safe general PySpark adapter and CI integration remain planned.
 
 ## Bring a case

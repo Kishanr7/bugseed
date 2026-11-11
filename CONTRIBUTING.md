@@ -22,7 +22,7 @@ On Linux or macOS, use `.venv/bin/python`. Run the required checks:
 
 ```text
 python -m unittest discover -s tests -v
-python -m compileall -q bugseed.py bugseed_scaffold.py review.py replay.py tests examples experiments docs_site
+python -m compileall -q bugseed.py bugseed_check.py bugseed_scaffold.py review.py replay.py tests examples experiments docs_site
 python docs_site/build.py
 python docs_site/check.py
 ```

@@ -16,7 +16,8 @@
 <li><a href="../../examples/differential/README.md">The generic differential contract</a>, including its reusable <code>differential.py</code> runner.</li>
 <li>The installed starter command: <code>bugseed-new-differential --out PATH_TO_NEW_FOLDER</code>, optionally with <code>--format jsonl</code>. The command must be run before timing starts only if every participant receives the generated folder; otherwise include it in setup time.</li>
 <li><a href="product.html#5-technical-design-and-contracts">The manifest format and trust boundary</a>.</li>
-<li>The local command: <code>python bugseed.py PATH_TO_CASE/case.json --out PATH_TO_NEW_EXPORT</code>.</li>
+<li>The baseline command: <code>bugseed-check PATH_TO_CASE/case.json</code>. It executes trusted case code once but does not reduce or export.</li>
+<li>The reduction command: <code>python bugseed.py PATH_TO_CASE/case.json --out PATH_TO_NEW_EXPORT</code>.</li>
 <li>The export review rule: inspect every file, then run <code>python replay.py</code> from the exported folder.</li>
 </ol>
 <p>Do not preselect a trigger row, edit the participant's scripts, reveal benchmark answers, or silently install dependencies during the attempt. Record setup problems exactly as encountered.</p>
