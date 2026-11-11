@@ -1,0 +1,87 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Private pilot guide · BugSeed</title><link rel="stylesheet" href="style.css"></head><body><div class="shell"><aside class="side"><div class="mark">BugSeed</div><small>Local project workspace</small><nav aria-label="Documents"><a href="index.html" class="">Dashboard</a><a href="overview.html" class="">Overview</a><a href="direction.html" class="">Where to invest</a><a href="market.html" class="">Who uses this?</a><a href="product.html" class="">Product specification</a><a href="pilot.html" class="active">Private pilot guide</a><a href="synthetic.html" class="">First benchmark</a><a href="public.html" class="">Public cases and reducers</a><a href="differential.html" class="">Differential benchmark</a><a href="review.html" class="">Sample export review</a></nav><div class="privacy">Private local files<br>No hosting or account connection</div></aside><main class="main"><div class="top"><span>Project evidence and design</span><span>11 November 2026 · local copy</span></div><div class="content"><article class="doc"><h1 id="private-authoring-pilot-guide">Private authoring pilot guide</h1>
+<p><strong>Status:</strong> Prepared locally on 11 November 2026. No pilot participant has run this protocol, no outreach has occurred, and no result row should be added on another person's behalf.</p>
+<h2 id="question-this-pilot-answers">Question this pilot answers</h2>
+<p>Can a data engineer who did not build BugSeed turn one permitted, deterministic before/after data-pipeline difference into a reduced replay package without hands-on help from the project author? The pilot measures authoring burden and handoff value. It is not a product demo, a contest, or a request to use employer/customer data.</p>
+<h2 id="participant-and-case-rules">Participant and case rules</h2>
+<ul>
+<li>Use a case the participant is allowed to copy and inspect. Prefer a small fictional, open-source, or newly authored fixture. Do not use production extracts, secrets, personal data, or proprietary transformation code.</li>
+<li>The case must have two deterministic local transformations that consume the same CSV or JSONL inputs. A schema, row-value, duplicate-count, null, or selected engine-error difference is in scope.</li>
+<li>Performance-only, intermittent, networked, destructive, and credentialed jobs are out of scope.</li>
+<li>The participant authors or adapts both wrappers and decides what difference matters. Kishan and the BugSeed author may explain the written instructions but must not write or repair the oracle during the timed attempt.</li>
+<li>Stop after 60 minutes. A blocked or abandoned attempt is a result, not a failure by the participant.</li>
+</ul>
+<h2 id="setup-supplied-to-the-participant">Setup supplied to the participant</h2>
+<p>Give the participant a private copy of this repository only after Kishan authorizes that sharing. Point them to:</p>
+<ol>
+<li><a href="../../examples/differential/README.md">The generic differential contract</a>, including its reusable <code>differential.py</code> runner.</li>
+<li><a href="product.html#5-technical-design-and-contracts">The manifest format and trust boundary</a>.</li>
+<li>The local command: <code>python bugseed.py PATH_TO_CASE/case.json --out PATH_TO_NEW_EXPORT</code>.</li>
+<li>The export review rule: inspect every file, then run <code>python replay.py</code> from the exported folder.</li>
+</ol>
+<p>Do not preselect a trigger row, edit the participant's scripts, reveal benchmark answers, or silently install dependencies during the attempt. Record setup problems exactly as encountered.</p>
+<h2 id="timed-workflow">Timed workflow</h2>
+<p>Use a monotonic timer or ordinary stopwatch. Record minutes to one decimal place; do not reconstruct times later.</p>
+<table>
+<thead>
+<tr>
+<th>Phase</th>
+<th>Start</th>
+<th>Stop</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Understand contract</td>
+<td>Participant begins reading</td>
+<td>Can explain the expected JSON envelope and selected difference</td>
+<td>Notes only</td>
+</tr>
+<tr>
+<td>Author wrappers</td>
+<td>Starts editing</td>
+<td>Both scripts run independently and emit valid envelopes</td>
+<td>Commands and exit codes</td>
+</tr>
+<tr>
+<td>Establish oracle</td>
+<td>Starts comparator setup</td>
+<td>Full fixture produces the intended BugSeed marker</td>
+<td>Marker category, no private output values</td>
+</tr>
+<tr>
+<td>Reduce and review</td>
+<td>Starts BugSeed</td>
+<td>Export exists, <code>review.md</code> inspected, replay run</td>
+<td>Report counts, replay exit</td>
+</tr>
+<tr>
+<td>Normal-method baseline</td>
+<td>Starts participant's usual manual/custom-test approach on a second comparable case</td>
+<td>Gets a shareable reproducer or stops</td>
+<td>Tool used, minutes, outcome</td>
+</tr>
+</tbody>
+</table>
+<p>Use a second comparable case for the normal-method baseline to reduce direct carry-over. Alternate which method goes first across participants when practical. With only three people this is directional evidence, not a controlled study.</p>
+<h2 id="result-fields">Result fields</h2>
+<p>Append one row to <code>pilot/attempt-log.csv</code> only from observed evidence. Use a random participant label such as <code>P01</code>; do not store names, employers, repository URLs, fixture values, stack traces, or code. Boolean fields are <code>yes</code> or <code>no</code>; unavailable values are blank.</p>
+<ul>
+<li><code>case_class</code>: for example null, duplicate, join, schema, engine-error, or other.</li>
+<li><code>bugseed_minutes</code> and <code>normal_method_minutes</code>: end-to-end timed minutes, including setup.</li>
+<li><code>useful_export</code>: participant and reviewer agree the reduced package is easier to hand off than the original.</li>
+<li><code>fresh_replay</code>: the exported replay succeeds in a separate permitted environment.</li>
+<li><code>hands_on_help</code>: whether anyone else edited the oracle or case; a <code>yes</code> attempt cannot satisfy independent authoring.</li>
+<li><code>would_use_again</code>: asked only after the attempt; this is stated intent, not repeat-use evidence.</li>
+<li><code>blocker_code</code>: one of <code>none</code>, <code>contract</code>, <code>wrapper</code>, <code>dependency</code>, <code>runtime</code>, <code>reduction</code>, <code>review</code>, <code>privacy</code>, or <code>other</code>.</li>
+</ul>
+<p>Free-text notes must remain non-sensitive and describe workflow friction, not source data.</p>
+<h2 id="decision-rule">Decision rule</h2>
+<p>Run at least three independent attempts before changing the product direction. The current proposed gate is:</p>
+<ul>
+<li>at least two participants create a useful replay package without hands-on oracle edits;</li>
+<li>median BugSeed authoring-and-handoff time is no worse than the participants' comparable normal-method attempts, or the package is judged materially more useful despite modest extra time; and</li>
+<li>at least one participant returns with a second separate case within four weeks before claiming repeat use.</li>
+</ul>
+<p>If fewer than two participants finish, first classify the blocker. Simplify the contract only when the evidence points to a repeated fixable obstacle. If the oracle remains the dominant cost or nobody returns, stop broad feature expansion and consider contributing the reducer/export pieces to an existing tool.</p>
+<p>These thresholds are decision aids, not success probabilities. Do not publish participant results, contact engineers, or share this private repository until Kishan explicitly authorizes it.</p></article></div><div class="footer">Generated from local Markdown and JSON. Rebuild after source changes.</div></main></div></body></html>

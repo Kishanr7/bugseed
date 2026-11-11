@@ -85,7 +85,7 @@ Twenty-seven tests currently cover the happy path, wrong failure, wrong signatur
 | --- | --- | --- |
 | 0. Current prototype | Local CSV/JSONL reducer, explicit oracle, verified replacements, reviewed export | Demo and automated tests pass on Windows |
 | 1. Benchmark (in progress) | Five new fictional cases tested; continue toward ten openly shareable deterministic cases and compare with established reducers | At least eight of ten preserve selected failure; document unsuccessful cases |
-| 2. Usability | Case generator, structured result-mismatch oracle, better errors and budget report | Three independent users can author a case and get useful output |
+| 2. Usability | Generic result-mismatch oracle and private timed pilot protocol exist; case generator and better guided errors remain | Three independent users can author a case and get useful output |
 | 3. Coverage | JSONL record/key reduction is implemented; typed replacement, broader JSON/Parquet, dependency capture and fresh-environment replay remain | Demonstrate on held-out cases and Windows/Linux CI |
 | 4. Optional agent | Local or opt-in model suggests bounded transformations, each executed before acceptance | Measured benefit over deterministic strategies, with privacy flow reviewed |
 | 5. Public pilot | Publish source, examples, contribution guide and issue template; invite permitted real-world cases | Two users return within two weeks, or revise scope from the feedback |

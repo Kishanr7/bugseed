@@ -66,6 +66,6 @@ The generic local comparator and [three fictional differential classes](../bench
 2. Test the comparator against independent tricky cases. The duplicate example demonstrates why output rows must be treated as a bag rather than a set; schema, null and crash behavior have explicit tests. Keep the marker contract narrow and avoid an AI agent.
 3. The pinned local PySpark refactor and documented Spark 3.5.7→4.2.0 ANSI-default cases are complete. Long-lived workers reduced the two observations from 51.302→23.541 and 74.644→30.962 seconds while retaining fresh final replay. Keep this internal until a conservative adapter reset contract covers more than cache clearing and an A-B-A result check.
 4. Compare end-to-end authoring and handoff time against Spark's built-in testing tools, DataComPy and a simple Hypothesis test where applicable.
-5. Prepare a private, reviewable pilot package. External outreach, GitHub push or publication remains subject to Kishan's instruction.
+5. The [private pilot protocol](PILOT_GUIDE.md) and empty de-identified result log are prepared. No participant has run it. External outreach, repository sharing, GitHub push or publication remains subject to Kishan's instruction.
 
 **Current recommendation:** Worth a bounded technical and usability investment. Not yet worth a broad Spark platform, paid infrastructure or an adoption claim. BackfillGuard and Spark Regression CI remain documented alternatives rather than active builds.
