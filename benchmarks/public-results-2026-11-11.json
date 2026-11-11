@@ -4,6 +4,21 @@
   "case_origin": "Author-generated fixtures and wrappers adapted from the linked public upstream issue reports; not original reporter attachments or new bug discoveries.",
   "results": [
     {
+      "case": "duckdb_parquet_json_19366",
+      "source": "https://github.com/duckdb/duckdb/issues/19366",
+      "duckdb_version": "1.4.1",
+      "raw_source_matches": true,
+      "source_rows": 4,
+      "output_rows": 1,
+      "checks": 7,
+      "budget_exhausted": false,
+      "row_minimality_proven": true,
+      "seconds": 1.166,
+      "replay_passed": true,
+      "witness_passed": true,
+      "documented_workaround_control_passed": true
+    },
+    {
       "case": "duckdb_escape_22153",
       "source": "https://github.com/duckdb/duckdb/issues/22153",
       "duckdb_version": "1.5.1",
@@ -13,7 +28,7 @@
       "checks": 7,
       "budget_exhausted": false,
       "row_minimality_proven": true,
-      "seconds": 1.546,
+      "seconds": 1.145,
       "replay_passed": true,
       "witness_passed": true,
       "documented_workaround_control_passed": true
@@ -28,7 +43,7 @@
       "checks": 50,
       "budget_exhausted": true,
       "row_minimality_proven": false,
-      "seconds": 9.818,
+      "seconds": 7.536,
       "replay_passed": true,
       "witness_passed": true,
       "documented_workaround_control_passed": true

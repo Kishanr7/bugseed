@@ -2,7 +2,7 @@
 
 BugSeed turns a data-dependent failure into a smaller, replayable example. This is a local Python prototype, not a published product. It accepts a reproduction script, CSV inputs, and a precise failure signature. It removes rows and tries declared value substitutions, rerunning the script after every change. The export is a normal folder that another developer can run without installing BugSeed.
 
-The [market assessment](docs/MARKET_ASSESSMENT.md) explains likely users, repeat use, competitors, and validation gates. The motivating problem, planned user experience, feature map, architecture, risks, and release gates are in [docs/PRODUCT_SPEC.md](docs/PRODUCT_SPEC.md). The [fictional-case benchmark](benchmarks/BENCHMARK_2026-11-10.md) records five new cases and the quote-fidelity fix. The [public upstream benchmark](benchmarks/PUBLIC_CASES.md) records two pinned DuckDB runs and a `dfshrink` comparison. The earlier research and feasibility experiments are in `../outputs/idea-research-2026-11-09/`.
+The [market assessment](docs/MARKET_ASSESSMENT.md) explains likely users, repeat use, competitors, and validation gates. The motivating problem, planned user experience, feature map, architecture, risks, and release gates are in [docs/PRODUCT_SPEC.md](docs/PRODUCT_SPEC.md). The [fictional-case benchmark](benchmarks/BENCHMARK_2026-11-10.md) records five new cases and the quote-fidelity fix. The [public upstream benchmark](benchmarks/PUBLIC_CASES.md) records three pinned DuckDB runs and a `dfshrink` comparison. The earlier research and feasibility experiments are in `../outputs/idea-research-2026-11-09/`.
 
 ## Try the fictional demo
 

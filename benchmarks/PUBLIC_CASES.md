@@ -1,13 +1,14 @@
 # Public upstream case and reducer comparison — 11 November 2026
 
-Two author-generated fixtures were adapted from public DuckDB reports. They run real pinned DuckDB versions, with the issue's reported trigger and a workaround control. They are independent of BugSeed's original synthetic SQL demo. They are **not** reporter attachments, a new upstream bug discovery, or evidence of user adoption. The [machine-readable public results](public-results-2026-11-11.json) and [comparison results](dfshrink-results-2026-11-11.json) are committed beside the scripts.
+Three author-generated fixtures were adapted from public DuckDB reports. They run real pinned DuckDB versions, with the issue's reported trigger and a workaround control. They are independent of BugSeed's original synthetic SQL demo. They are **not** reporter attachments, a new upstream bug discovery, or evidence of user adoption. The [machine-readable public results](public-results-2026-11-11.json) and [comparison results](dfshrink-results-2026-11-11.json) are committed beside the scripts.
 
 | Public report and pinned engine | Raw rows → reduced rows | Checks | Fresh replay | Workaround control | Finding |
 | --- | ---: | ---: | --- | --- | --- |
+| [DuckDB #19366](https://github.com/duckdb/duckdb/issues/19366), 1.4.1 | 4 → 1 | 7 | Passed | Parquet V1 passed | A fictional CSV wrapper isolated the JSON record causing the reported Parquet V2 read error; JSON fields were not reduced. |
 | [DuckDB #22153](https://github.com/duckdb/duckdb/issues/22153), 1.5.1 | 4 → 1 | 7 | Passed | Explicit CSV escape passed | BugSeed isolated the row containing a doubled quote. |
 | [DuckDB #21000](https://github.com/duckdb/duckdb/issues/21000), 1.4.4 | 20,501 → 20,501 | 50 | Passed | Full dialect sampling passed | The failure depends on many preceding rows. The check budget ended before any reduction. Maintainers closed this report as intended sampling behavior. |
 
-For #22153, the exact DuckDB `InvalidInputException` class and “unterminated quote” text were required. For #21000, the reproducer required the reported column-count mismatch and auto-detected empty quote setting. Both fresh exports retained the relevant witness and could be replayed in the same pinned environment. Controls used the documented escape or full-sampling setting on the **reduced** fixture. The #21000 package remains large, which is a poor handoff despite a valid replay.
+For #19366, a Python wrapper wrote each CSV payload as JSON, created Parquet V2, and required DuckDB's `InvalidInputException` with the reported empty-JSON text. The reduced CSV retains one fictional nested record and passes the Parquet V1 control. This is record isolation, not native JSON or Parquet reduction. For #22153, the exact DuckDB `InvalidInputException` class and “unterminated quote” text were required. For #21000, the reproducer required the reported column-count mismatch and auto-detected empty quote setting. All three fresh exports retained the relevant witness and could be replayed in the same pinned environment. Controls used V1, explicit escape, or full sampling on the **reduced** fixture. The #21000 package remains large, which is a poor handoff despite a valid replay.
 
 ## Established reducer comparison
 
@@ -30,6 +31,7 @@ No dependency was installed into the system Python environment. From the canonic
 ```powershell
 python -m pip install --target tmp/bugseed-upstream/duckdb-1.5.1 duckdb==1.5.1
 python -m pip install --target tmp/bugseed-upstream/duckdb-1.4.4 duckdb==1.4.4
+python -m pip install --target tmp/bugseed-upstream/duckdb-1.4.1 duckdb==1.4.1
 ```
 
 Then from `bugseed/`, run:
@@ -38,10 +40,10 @@ Then from `bugseed/`, run:
 python benchmarks/public/run.py
 ```
 
-The runner generates the 20,501-row fictional CSV from `benchmarks/public/duckdb_sampling_21000/generate.py`, sets `PYTHONPATH` separately for each pinned engine, runs both cases and their controls, and restores the prior `PYTHONPATH`. The generated CSV is ignored by Git. Each export carries a reviewed `requirements.txt` with the engine pin, but installation is a separate human step.
+The runner generates the 20,501-row fictional CSV from `benchmarks/public/duckdb_sampling_21000/generate.py`, sets `PYTHONPATH` separately for each pinned engine, runs all three cases and their controls, and restores the prior `PYTHONPATH`. The generated CSV is ignored by Git. Each export carries a reviewed `requirements.txt` with the engine pin, but installation is a separate human step.
 
 For the single-table comparison, install `dfshrink==0.1.2` into an isolated environment and run `python benchmarks/compare_dfshrink.py` with that environment's interpreter. The runner and exact output are in the repository. The earlier `benchmarks/run.py` remains the standard-library-only synthetic check.
 
 ## Decision
 
-The quote-fidelity defect found in the first benchmark is fixed for untouched CSV rows. The new public evidence shows one useful reduction and one scale-dependent case where the current strategy is ineffective. The next benchmark should include more genuine upstream reproductions, compare authoring and review time, and test a stricter witness contract. The proposed eight-of-ten gate remains unevaluated because this is not a ten-case public set.
+The quote-fidelity defect found in the first benchmark is fixed for untouched CSV rows. The public evidence shows two useful record reductions and one scale-dependent case where the current strategy is ineffective. The #19366 CSV wrapper also shows the limit of row reduction for a nested JSON trigger. The next benchmark should include more genuine upstream reproductions, compare authoring and review time, and test a stricter witness contract. The proposed eight-of-ten gate remains unevaluated because this is not a ten-case public set.

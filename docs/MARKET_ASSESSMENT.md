@@ -49,7 +49,7 @@ These are proposed decision thresholds, not predictions or completed user work.
 | Handoff quality | Recipient runs exported case in a fresh environment, then reviews it | Recipients can reproduce and identify required setup; no unsafe sharing occurs | Missing dependency/context or residual data makes packages unusable |
 | Repeat use | Follow three pilot teams for several weeks after first successful case | At least two choose it again on a separate incident or CI failure | Users try it once for novelty and revert to existing tools |
 
-The current benchmarks do **not** satisfy these gates. One issue-derived case stayed at 20,501 rows after a 50-check budget, illustrating a scale-dependent limitation. The second report was closed as intended sampling behavior, so a replay is not proof of an engine bug.
+The current benchmarks do **not** satisfy these gates. One issue-derived case stayed at 20,501 rows after a 50-check budget, illustrating a scale-dependent limitation. That sampling report was closed as intended behavior, so a replay is not proof of an engine bug. Two other issue-derived cases shrink to one record, but neither is a user-authored pilot.
 
 ## Decision now
 

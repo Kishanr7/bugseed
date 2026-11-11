@@ -20,6 +20,7 @@ from benchmarks.run import raw_source_matches  # noqa: E402
 
 ENGINE_ROOT = ROOT.parent / "tmp" / "bugseed-upstream"
 CASES = (
+    ("duckdb_parquet_json_19366", "1.4.1"),
     ("duckdb_escape_22153", "1.5.1"),
     ("duckdb_sampling_21000", "1.4.4"),
 )
@@ -48,7 +49,9 @@ def run() -> dict:
                 replay = subprocess.run([sys.executable, str(output / "replay.py")], cwd=output,
                                         capture_output=True, text=True, check=False)
                 csv = (output / "records.csv").read_text(encoding="utf-8")
-                if name == "duckdb_escape_22153":
+                if name == "duckdb_parquet_json_19366":
+                    witness = "SYNTHETIC" in csv and csv.count("\n") == 2
+                elif name == "duckdb_escape_22153":
                     witness = '"a""b"' in csv
                 else:
                     witness = csv.count("Alice,Acme Corp") >= 20480 and 'Bob,"Beth, Bens. Co."' in csv
@@ -56,6 +59,7 @@ def run() -> dict:
                                           str(output / "records.csv")], cwd=directory,
                                          capture_output=True, text=True, check=False)
                 results.append({"case": name, "source": {
+                    "duckdb_parquet_json_19366": "https://github.com/duckdb/duckdb/issues/19366",
                     "duckdb_escape_22153": "https://github.com/duckdb/duckdb/issues/22153",
                     "duckdb_sampling_21000": "https://github.com/duckdb/duckdb/issues/21000",
                 }[name], "duckdb_version": version, "raw_source_matches": source_matches,

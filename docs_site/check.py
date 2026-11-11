@@ -43,7 +43,7 @@ def main() -> None:
             target = unquote(urlsplit(url).path)
             assert (page.parent / target).is_file(), (page, url)
     dashboard = (DIST / "index.html").read_text(encoding="utf-8")
-    assert "5 / 5" in dashboard and "1 / 2" in dashboard
+    assert "5 / 5" in dashboard and "2 / 3" in dashboard
     assert "Public cases and reducers" in dashboard
     assert "Who uses this?" in dashboard
     print(f"Validated {len(pages)} local HTML pages and their links/resources")

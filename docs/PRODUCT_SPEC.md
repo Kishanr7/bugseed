@@ -1,6 +1,6 @@
 # BugSeed product and prototype specification
 
-**Status:** Local prototype, five fictional benchmark cases, and two public-issue-derived DuckDB reproductions implemented by 11 November 2026. The [market assessment](MARKET_ASSESSMENT.md) evaluates likely users and repeat-use risk. The project name is provisional. Product demand, privacy protection, and use on independent users' failures are unvalidated. Work described as planned below has not been completed by Kishan.
+**Status:** Local prototype, five fictional benchmark cases, and three public-issue-derived DuckDB reproductions implemented by 11 November 2026. The [market assessment](MARKET_ASSESSMENT.md) evaluates likely users and repeat-use risk. The project name is provisional. Product demand, privacy protection, and use on independent users' failures are unvalidated. Work described as planned below has not been completed by Kishan.
 
 ## 1. Problem and desired result
 
@@ -77,7 +77,7 @@ The fictional `join_fanout` case uses Python's SQLite to sum order amounts after
 
 The included 10-order, 6-profile fixture reduces to one order and two profiles. Replacing `amount_cents` with a text token removes the overcount and is rejected. Replacing customer identifiers preserves the equality relationship and selected failure. The recipient script checks the final folder without BugSeed. Run the commands in [README.md](../README.md) to inspect this behavior locally.
 
-Sixteen tests currently cover the happy path, wrong failure, wrong signature, tampered replay, budget exhaustion, timeout handling, review cues, CSV quote/CRLF fidelity, copied dependency pins, the final cross-table row check, and malformed or colliding manifest paths. An isolated virtual environment successfully installed the local package and used its `bugseed` command to produce an export that independently replayed. The [five-case benchmark](../benchmarks/BENCHMARK_2026-11-10.md) now passes all five after a quote-fidelity fix. The [public-case comparison](../benchmarks/PUBLIC_CASES.md) found one useful reduction and one scale-dependent case that hit its check budget; `dfshrink` reached the same row counts on three matching single-table cases. These are assistant implementation tests and benchmark results, not evidence that Kishan has used the tool, that private data can be safely shared, or that external users want it.
+Sixteen tests currently cover the happy path, wrong failure, wrong signature, tampered replay, budget exhaustion, timeout handling, review cues, CSV quote/CRLF fidelity, copied dependency pins, the final cross-table row check, and malformed or colliding manifest paths. An isolated virtual environment successfully installed the local package and used its `bugseed` command to produce an export that independently replayed. The [five-case benchmark](../benchmarks/BENCHMARK_2026-11-10.md) now passes all five after a quote-fidelity fix. The [public-case comparison](../benchmarks/PUBLIC_CASES.md) found two useful record reductions and one scale-dependent case that hit its check budget; `dfshrink` reached the same row counts on three matching single-table cases. These are assistant implementation tests and benchmark results, not evidence that Kishan has used the tool, that private data can be safely shared, or that external users want it.
 
 ## 7. Roadmap and decision gates
 
