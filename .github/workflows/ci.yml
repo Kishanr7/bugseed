@@ -1,0 +1,38 @@
+name: private-ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install package and documentation dependency
+        run: python -m pip install . -r docs_site/requirements.txt
+      - name: Run integration tests
+        run: python -m unittest discover -s tests -v
+      - name: Compile Python sources
+        run: python -m compileall -q bugseed.py bugseed_scaffold.py review.py replay.py tests examples experiments docs_site
+      - name: Exercise installed scaffold command
+        run: |
+          bugseed-new-differential --out .ci-starter
+          python .ci-starter/differential.py .ci-starter/before.py .ci-starter/after.py .ci-starter/records.csv
+      - name: Rebuild and validate local browser documentation
+        run: |
+          python docs_site/build.py
+          python docs_site/check.py
