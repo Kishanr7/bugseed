@@ -21,7 +21,7 @@ The demo starts with 10 orders and 6 profiles. It should export 1 order and 2 pr
 
 Run the checks with `python -m unittest discover -s tests -v`.
 
-The [differential example](examples/differential/README.md) shows two transformation scripts on the same input. Its reusable runner compares schemas and duplicate-sensitive output rows, then BugSeed reduces the input while preserving the selected difference. The [differential benchmark](benchmarks/DIFFERENTIAL_2026-11-11.md) also records a controlled local PySpark 4.2 function proof, a documented Spark 3.5.7→4.2.0 ANSI-default proof, and a bounded persistent-worker optimization. The engine error is structured behavior while launch and runner failures remain separate; the final verification and exported replay still use fresh processes. A safe general PySpark adapter and CI integration remain planned.
+The [differential example](examples/differential/README.md) shows two transformation scripts on the same input. Its reusable runner compares schemas and duplicate-sensitive output rows, then BugSeed reduces the input while preserving the selected difference. The [differential benchmark](benchmarks/DIFFERENTIAL_2026-11-11.md) also records a controlled local PySpark 4.2 function proof, a documented Spark 3.5.7→4.2.0 ANSI-default proof, and two bounded persistent-worker optimizations. Engine errors are structured behavior while launch and runner failures remain separate; final verification and exported replay still use fresh processes. A safe general PySpark adapter and CI integration remain planned.
 
 ## Bring a case
 

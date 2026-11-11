@@ -1,0 +1,18 @@
+{
+  "origin": "assistant-authored optimization experiment on the Spark null fixture",
+  "pyspark_version": "4.2.0",
+  "checks": 7,
+  "output_rows": {
+    "transactions": 1
+  },
+  "seconds_including_reset_control_and_fresh_final_replay": 23.541,
+  "fresh_process_baseline_seconds": 51.302,
+  "null_repaired_null_reset_control_passed": true,
+  "row_minimality_proven": true,
+  "fresh_final_replay_passed": true,
+  "limits": [
+    "One local observation per strategy; not a statistically controlled performance benchmark.",
+    "The A-B-A control checks result reuse for this adapter, not all Spark session state.",
+    "The normal exported replay remains the authoritative fresh-process check."
+  ]
+}
