@@ -10,6 +10,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from bugseed import CaseError, load_case, observe, run_case, write_tables  # noqa: E402
+from bugseed_scaffold import create_scaffold  # noqa: E402
 from examples.differential.differential import ComparisonError, compare, decode_result  # noqa: E402
 from experiments.spark_version_ansi.compare_versions import classify  # noqa: E402
 
@@ -357,6 +358,20 @@ class BugSeedTests(unittest.TestCase):
         self.assertEqual(report["candidate_execution"], "custom_observer")
         self.assertEqual(len(calls), report["checks"] - 1)
         self.assertEqual(report["final_result"], "selected_failure")
+
+    def test_differential_scaffold_is_runnable_equal_and_never_overwrites(self):
+        starter = self.root / "starter"
+        create_scaffold(starter)
+        case, tables = load_case(starter / "case.json")
+        self.assertEqual(list(tables), ["records"])
+        run = subprocess.run([sys.executable, "differential.py", "before.py", "after.py", "records.csv"],
+                             cwd=starter, capture_output=True, text=True, check=False)
+        self.assertEqual(run.returncode, 0, run.stderr)
+        self.assertEqual(json.loads(run.stdout)["kind"], "equal")
+        with self.assertRaisesRegex(FileExistsError, "already exists"):
+            create_scaffold(starter)
+        with self.assertRaisesRegex(CaseError, "baseline does not match"):
+            run_case(starter / "case.json", self.root / "export")
 
 
 if __name__ == "__main__":

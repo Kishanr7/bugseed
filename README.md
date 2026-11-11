@@ -21,6 +21,8 @@ The demo starts with 10 orders and 6 profiles. It should export 1 order and 2 pr
 
 Run the checks with `python -m unittest discover -s tests -v`.
 
+To start a new before/after case after an isolated install, run `bugseed-new-differential --out PATH_TO_NEW_FOLDER`. It creates a runnable equal baseline, a manifest, fictional CSV, two small wrappers, the duplicate-sensitive comparator and `START_HERE.md`. It never overwrites an existing path. Edit the two `transform()` functions and fixture until the comparator reports the intended difference; BugSeed deliberately refuses to reduce the untouched equal starter.
+
 The [differential example](examples/differential/README.md) shows two transformation scripts on the same input. Its reusable runner compares schemas and duplicate-sensitive output rows, then BugSeed reduces the input while preserving the selected difference. The [differential benchmark](benchmarks/DIFFERENTIAL_2026-11-11.md) also records a controlled local PySpark 4.2 function proof, a documented Spark 3.5.7→4.2.0 ANSI-default proof, and two bounded persistent-worker optimizations. Engine errors are structured behavior while launch and runner failures remain separate; final verification and exported replay still use fresh processes. A safe general PySpark adapter and CI integration remain planned.
 
 ## Bring a case
@@ -52,6 +54,7 @@ The export contains `case.json`, the reduced inputs, the reproduction script, `r
 
 - CSV and JSONL records are reduced one input at a time. JSONL object keys are also tried for deletion. JSONL array-element, scalar-value, raw JSON document, Parquet, SQL text, and automatic relationship reduction are future work.
 - The user supplies the reproduction and selected failure marker. The tool does not infer root cause.
+- The differential scaffold reduces file-format boilerplate but cannot write or validate the participant's transformation logic or decide which behavior is correct.
 - The runner uses temporary folders and timeouts, but it is not a security sandbox. A trusted reproduction script can still access the host.
 - The failure signature is exit code plus stderr regex. A matching signature can still represent a different underlying cause, so review the reduced case.
 - The final pass revisits all inputs and, when the budget permits, checks that deleting any single remaining record or JSONL object key loses the selected failure. `row_minimality_proven` and `json_key_minimality_proven` record these narrow properties. They do not establish global minimality, causal identity, or privacy safety. If the budget runs out, the report says so.

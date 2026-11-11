@@ -19,6 +19,7 @@ classifiers = [
 
 [project.scripts]
 bugseed = "bugseed:main"
+bugseed-new-differential = "bugseed_scaffold:main"
 
 [tool.setuptools]
-py-modules = ["bugseed", "review", "replay"]
+py-modules = ["bugseed", "bugseed_scaffold", "review", "replay"]
