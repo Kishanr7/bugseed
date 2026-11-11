@@ -1,4 +1,4 @@
-"""BugSeed prototype: minimize CSV fixtures while preserving a chosen failure.
+"""BugSeed prototype: minimize CSV and JSONL fixtures while preserving a chosen failure.
 
 This runs the user-supplied reproduction script. Run only cases you trust.
 """
@@ -6,6 +6,7 @@ This runs the user-supplied reproduction script. Run only cases you trust.
 from __future__ import annotations
 
 import argparse
+from copy import deepcopy
 import csv
 import json
 from dataclasses import dataclass
@@ -30,6 +31,7 @@ class Table:
     rows: list[dict[str, str]]
     raw_header: str
     raw_rows: list[str | None]
+    format: str = "csv"
 
 
 def load_case(path: Path) -> tuple[dict, dict[str, Table]]:
@@ -50,6 +52,14 @@ def load_case(path: Path) -> tuple[dict, dict[str, Table]]:
         raise CaseError("requirements must be an existing sibling file")
     if requirements is not None:
         occupied.add(requirements)
+    files = case.get("files", [])
+    if not isinstance(files, list):
+        raise CaseError("files must be an array of sibling filenames")
+    for filename in files:
+        if (not isinstance(filename, str) or Path(filename).name != filename
+                or filename in occupied or not (root / filename).is_file()):
+            raise CaseError("files must contain unique existing sibling filenames")
+        occupied.add(filename)
     command = case.get("command")
     if not isinstance(command, list) or not command or not all(isinstance(x, str) for x in command):
         raise CaseError("command must be a nonempty array of strings")
@@ -64,14 +74,26 @@ def load_case(path: Path) -> tuple[dict, dict[str, Table]]:
             raise CaseError("each input must be an object")
         name, filename = entry.get("name"), entry.get("path")
         if (not isinstance(name, str) or not re.fullmatch(r"[a-zA-Z][a-zA-Z0-9_]*", name)
-                or name in tables or entry.get("format") != "csv" or not isinstance(filename, str)
+                or name in tables or entry.get("format") not in {"csv", "jsonl"} or not isinstance(filename, str)
                 or Path(filename).name != filename or filename in occupied or not (root / filename).is_file()):
-            raise CaseError("each input needs a unique name and existing sibling CSV path")
+            raise CaseError("each input needs a unique name, csv/jsonl format, and existing sibling path")
         occupied.add(filename)
         if "{input:" + name + "}" not in command:
             raise CaseError(f"command omits input {name}")
         raw = (root / filename).read_bytes().decode("utf-8")
         physical_lines = raw.splitlines(keepends=True)
+        if entry["format"] == "jsonl":
+            rows = []
+            for number, line in enumerate(physical_lines, 1):
+                try:
+                    record = json.loads(line)
+                except json.JSONDecodeError as error:
+                    raise CaseError(f"invalid JSONL record in {filename}:{number}: {error.msg}") from error
+                if not isinstance(record, dict):
+                    raise CaseError(f"JSONL record must be an object in {filename}:{number}")
+                rows.append(record)
+            tables[name] = Table(name, [], rows, "", physical_lines, "jsonl")
+            continue
         reader = csv.reader(physical_lines, strict=True)
         try:
             header = next(reader)
@@ -139,7 +161,7 @@ def load_case(path: Path) -> tuple[dict, dict[str, Table]]:
 
 def clone(tables: dict[str, Table]) -> dict[str, Table]:
     return {name: Table(name, table.columns[:], [row.copy() for row in table.rows],
-                        table.raw_header, table.raw_rows[:])
+                        table.raw_header, table.raw_rows[:], table.format)
             for name, table in tables.items()}
 
 
@@ -147,6 +169,10 @@ def write_tables(root: Path, case: dict, tables: dict[str, Table]) -> None:
     for entry in case["inputs"]:
         table = tables[entry["name"]]
         with (root / entry["path"]).open("w", newline="", encoding="utf-8") as handle:
+            if table.format == "jsonl":
+                for row, original in zip(table.rows, table.raw_rows, strict=True):
+                    handle.write(original if original is not None else json.dumps(row, ensure_ascii=False) + "\n")
+                continue
             writer = csv.DictWriter(handle, fieldnames=table.columns)
             handle.write(table.raw_header)
             for row, original in zip(table.rows, table.raw_rows, strict=True):
@@ -160,6 +186,8 @@ def observe(root: Path, case: dict, tables: dict[str, Table]) -> str:
     with tempfile.TemporaryDirectory(prefix="bugseed-check-") as directory:
         sandbox = Path(directory)
         shutil.copy2(root / case["script"], sandbox / case["script"])
+        for filename in case.get("files", []):
+            shutil.copy2(root / filename, sandbox / filename)
         write_tables(sandbox, case, tables)
         tokens = {"{python}": sys.executable, "{script}": case["script"]}
         tokens.update({"{input:" + entry["name"] + "}": entry["path"] for entry in case["inputs"]})
@@ -198,6 +226,31 @@ def apply_replacement(tables: dict[str, Table], group: dict) -> dict[str, Table]
                 row[column] = changed
                 result[name].raw_rows[index] = None
     return result
+
+
+def json_key_paths(value: object, prefix: tuple[str | int, ...] = ()):
+    """List deletable object keys, including objects nested inside arrays."""
+    if isinstance(value, dict):
+        for key, child in value.items():
+            path = prefix + (key,)
+            yield path
+            yield from json_key_paths(child, path)
+    elif isinstance(value, list):
+        for index, child in enumerate(value):
+            yield from json_key_paths(child, prefix + (index,))
+
+
+def without_json_key(tables: dict[str, Table], name: str, row_index: int,
+                     path: tuple[str | int, ...]) -> dict[str, Table]:
+    candidate = clone(tables)
+    row = deepcopy(candidate[name].rows[row_index])
+    parent = row
+    for part in path[:-1]:
+        parent = parent[part]
+    del parent[path[-1]]
+    candidate[name].rows[row_index] = row
+    candidate[name].raw_rows[row_index] = None
+    return candidate
 
 
 def run_case(manifest: Path, output: Path) -> dict:
@@ -260,12 +313,13 @@ def run_case(manifest: Path, output: Path) -> dict:
         replacements.append({"group": group["name"], "accepted": accepted})
         if accepted:
             tables = candidate
-    # A later table reduction can make rows in an earlier table unnecessary.
-    # Repeat single-row deletion across every table until a full pass makes no
-    # progress. This proves only one-row irreducibility for the final fixture.
+    # A later edit can make earlier rows or JSON keys unnecessary. Alternate
+    # single-row and single-key passes until neither changes the final fixture.
     row_minimality_proven = False
+    json_key_minimality_proven = False if any(
+        table.format == "jsonl" for table in tables.values()) else None
     while not stopped_for_budget:
-        removed = False
+        changed = False
         for name in tables:
             for index in range(len(tables[name].rows)):
                 if checks >= budget - 1:
@@ -276,12 +330,35 @@ def run_case(manifest: Path, output: Path) -> dict:
                 del candidate[name].raw_rows[index]
                 if check(candidate, f"final remove {name} row {index}"):
                     tables = candidate
-                    removed = True
+                    changed = True
                     break
-            if stopped_for_budget or removed:
+            if stopped_for_budget or changed:
                 break
-        if not removed:
+        if stopped_for_budget:
+            break
+        if changed:
+            continue
+        for name, table in tables.items():
+            if table.format != "jsonl":
+                continue
+            for index, row in enumerate(table.rows):
+                for path in json_key_paths(row):
+                    if checks >= budget - 1:
+                        stopped_for_budget = True
+                        break
+                    candidate = without_json_key(tables, name, index, path)
+                    if check(candidate, f"remove {name} JSONL row {index} key"):
+                        tables = candidate
+                        changed = True
+                        break
+                if stopped_for_budget or changed:
+                    break
+            if stopped_for_budget or changed:
+                break
+        if not changed:
             row_minimality_proven = not stopped_for_budget
+            json_key_minimality_proven = not stopped_for_budget if any(
+                table.format == "jsonl" for table in tables.values()) else None
             break
     final_result = observe(root, case, tables)
     checks += 1
@@ -289,6 +366,8 @@ def run_case(manifest: Path, output: Path) -> dict:
         raise CaseError(f"final fresh replay failed: {final_result}")
     output.mkdir(parents=True)
     shutil.copy2(root / case["script"], output / case["script"])
+    for filename in case.get("files", []):
+        shutil.copy2(root / filename, output / filename)
     if case.get("requirements"):
         shutil.copy2(root / case["requirements"], output / case["requirements"])
     write_tables(output, case, tables)
@@ -299,6 +378,7 @@ def run_case(manifest: Path, output: Path) -> dict:
               "checks": checks, "final_result": final_result,
               "budget_exhausted": stopped_for_budget, "replacements": replacements,
               "row_minimality_proven": row_minimality_proven,
+              "json_key_minimality_proven": json_key_minimality_proven,
               "history": history,
               "human_review_required": True, "review_file": "review.md",
               "review_required": "Inspect every exported fixture, script, and literal before sharing. A reproduced failure does not certify privacy or root cause."}

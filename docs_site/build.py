@@ -21,10 +21,12 @@ from bugseed import run_case  # noqa: E402
 DEST = Path(__file__).with_name("dist")
 PAGES = {
     ROOT / "README.md": ("overview.html", "Overview"),
+    ROOT / "docs" / "PRODUCT_DIRECTION.md": ("direction.html", "Where to invest"),
     ROOT / "docs" / "MARKET_ASSESSMENT.md": ("market.html", "Who uses this?"),
     ROOT / "docs" / "PRODUCT_SPEC.md": ("product.html", "Product specification"),
     ROOT / "benchmarks" / "BENCHMARK_2026-11-10.md": ("synthetic.html", "First benchmark"),
     ROOT / "benchmarks" / "PUBLIC_CASES.md": ("public.html", "Public cases and reducers"),
+    ROOT / "benchmarks" / "DIFFERENTIAL_2026-11-11.md": ("differential.html", "Differential benchmark"),
 }
 
 CSS = """
@@ -84,7 +86,7 @@ def dashboard() -> str:
     rows = "".join(f'<tr><td>{escape(item["case"].replace("_", " "))}</td><td>{sum(item["original_rows"].values())} → {sum(item["bugseed"].get("output_rows", {}).values())}</td><td>{item["bugseed"].get("checks", "—")}</td><td>{"Witness preserved" if item["bugseed"].get("witness_passed") else "Review"}</td></tr>' for item in synthetic)
     return f'''<div class="hero"><div class="eyebrow">Local research dashboard</div><h1>Turn a data bug into a case someone else can run.</h1><p>Browse the prototype, its measured results, and the remaining limitations. These pages are generated from the private local repository.</p></div>
     <div class="grid"><div class="card"><strong>{passed} / {len(synthetic)}</strong><span>new fictional cases replayed with their intended witness</span></div><div class="card"><strong>{reduced} / {len(public)}</strong><span>public-issue-derived cases reduced; all replayed</span></div><div class="card"><strong>0</strong><span>external user pilots completed</span></div></div>
-    <div class="section"><h2>Start here</h2><div class="grid"><div class="card"><h3>Will people use it?</h3><p>Likely users, repeat-use risks, competitors, and evidence gates.</p><a href="market.html">Read assessment →</a></div><div class="card"><h3>What is the product?</h3><p>The problem, user workflow, features, and final target.</p><a href="product.html">Read specification →</a></div><div class="card"><h3>What did we measure?</h3><p>Five separate fictional cases plus three real-engine reproductions.</p><a href="public.html">Read benchmark →</a></div></div><p><a href="review.html">Inspect what remains in a sample export →</a></p></div>
+    <div class="section"><h2>Start here</h2><div class="grid"><div class="card"><h3>Where should we invest?</h3><p>The conditional differential debugger bet, alternatives and gates.</p><a href="direction.html">Read decision →</a></div><div class="card"><h3>Will people use it?</h3><p>Likely users, repeat-use risks, competitors, and evidence gates.</p><a href="market.html">Read assessment →</a></div><div class="card"><h3>What did the differential proof show?</h3><p>Three local examples with explicit before/after results and limits.</p><a href="differential.html">Read benchmark →</a></div></div><p><a href="product.html">Read the product specification →</a> · <a href="public.html">Read the public-case benchmark →</a> · <a href="review.html">Inspect a sample export →</a></p></div>
     <div class="section"><h2>Fictional-case results</h2><div class="table-wrap"><table><thead><tr><th>Case</th><th>Rows</th><th>Checks</th><th>Outcome</th></tr></thead><tbody>{rows}</tbody></table></div><a href="synthetic.html">Methods and limitations →</a></div>
     <div class="section"><h2>Research boundary</h2><p class="note">The tool has not been tested on private user data or with independent users. A matching failure signature does not establish root cause or safe disclosure. The repository and this browser view remain local.</p></div>'''
 

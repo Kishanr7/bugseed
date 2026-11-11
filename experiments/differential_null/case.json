@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "script": "reproduce.py",
+  "command": ["{python}", "{script}", "{input:transactions}"],
+  "inputs": [{"name": "transactions", "path": "transactions.csv", "format": "csv"}],
+  "failure": {"exit_code": 1, "stderr_regex": "BUGSEED:DIFFERENTIAL_NULL_AGGREGATE"},
+  "timeout_seconds": 5,
+  "max_checks": 100
+}

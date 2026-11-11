@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "script": "differential.py",
+  "files": ["before.py", "after.py"],
+  "command": ["{python}", "{script}", "before.py", "after.py", "{input:transactions}"],
+  "inputs": [{"name": "transactions", "path": "transactions.csv", "format": "csv"}],
+  "failure": {"exit_code": 1, "stderr_regex": "BUGSEED:OUTPUT_DIFFERENCE:rows"},
+  "timeout_seconds": 10,
+  "max_checks": 100
+}

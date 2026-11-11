@@ -1,0 +1,24 @@
+{
+  "origin": "fictional author-written SQLite before/after case, not PySpark or an independent user",
+  "source_rows": 5,
+  "output_rows": 1,
+  "checks": 7,
+  "row_minimality_proven": true,
+  "original_output": [
+    [
+      "C",
+      0
+    ]
+  ],
+  "refactored_output": [
+    [
+      "C",
+      null
+    ]
+  ],
+  "replay_passed": true,
+  "limitations": [
+    "The author supplied both transformations and the selected failure marker.",
+    "No Spark execution, generic comparator, setup-time measurement, or external pilot."
+  ]
+}

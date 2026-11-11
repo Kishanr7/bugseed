@@ -1,8 +1,8 @@
 # BugSeed (working name)
 
-BugSeed turns a data-dependent failure into a smaller, replayable example. This is a local Python prototype, not a published product. It accepts a reproduction script, CSV inputs, and a precise failure signature. It removes rows and tries declared value substitutions, rerunning the script after every change. The export is a normal folder that another developer can run without installing BugSeed.
+BugSeed turns a data-dependent failure into a smaller, replayable example. This is a local Python prototype, not a published product. It accepts a reproduction script, CSV or JSONL inputs, and a precise failure signature. It removes records, tries declared CSV value substitutions and JSON object-key deletions, and reruns the script after every change. The export is a normal folder that another developer can run without installing BugSeed.
 
-The [market assessment](docs/MARKET_ASSESSMENT.md) explains likely users, repeat use, competitors, and validation gates. The motivating problem, planned user experience, feature map, architecture, risks, and release gates are in [docs/PRODUCT_SPEC.md](docs/PRODUCT_SPEC.md). The [fictional-case benchmark](benchmarks/BENCHMARK_2026-11-10.md) records five new cases and the quote-fidelity fix. The [public upstream benchmark](benchmarks/PUBLIC_CASES.md) records three pinned DuckDB runs and a `dfshrink` comparison. The earlier research and feasibility experiments are in `../outputs/idea-research-2026-11-09/`.
+The [product direction and credit decision](docs/PRODUCT_DIRECTION.md) compares BugSeed with a differential debugger, BackfillGuard and Spark Regression CI. The [market assessment](docs/MARKET_ASSESSMENT.md) explains likely users, repeat use, competitors, and validation gates. The motivating problem, planned user experience, feature map, architecture, risks, and release gates are in [docs/PRODUCT_SPEC.md](docs/PRODUCT_SPEC.md). The [differential benchmark](benchmarks/DIFFERENTIAL_2026-11-11.md) reports three local before/after examples. The [fictional-case benchmark](benchmarks/BENCHMARK_2026-11-10.md) records five other cases and the quote-fidelity fix. The [public upstream benchmark](benchmarks/PUBLIC_CASES.md) records three pinned DuckDB runs and a `dfshrink` comparison. The earlier research and feasibility experiments are in `../outputs/idea-research-2026-11-09/`.
 
 ## Try the fictional demo
 
@@ -21,9 +21,11 @@ The demo starts with 10 orders and 6 profiles. It should export 1 order and 2 pr
 
 Run the checks with `python -m unittest discover -s tests -v`.
 
+The [differential example](examples/differential/README.md) shows two transformation scripts on the same input. Its reusable runner compares schemas and duplicate-sensitive output rows, then BugSeed reduces the input while preserving the selected difference. The [differential benchmark](benchmarks/DIFFERENTIAL_2026-11-11.md) also records a controlled local PySpark 4.2 proof and its startup cost. A general PySpark adapter, migration-version testing and CI integration remain planned.
+
 ## Bring a case
 
-Put `case.json`, one Python reproduction script, and one or more CSV files in the same directory. The script must exit with a nonzero code and print a distinctive marker to stderr when the *selected* bug happens. It should give a different marker for a different failure. The [demo manifest](examples/join_fanout/case.json) shows the complete format.
+Put `case.json`, one Python reproduction script, and one or more CSV or JSONL files in the same directory. JSONL inputs contain one JSON object per line. The script must exit with a nonzero code and print a distinctive marker to stderr when the *selected* bug happens. It should give a different marker for a different failure. The [demo manifest](examples/join_fanout/case.json) shows the CSV format; the [DuckDB JSONL case](benchmarks/public/duckdb_parquet_json_19366/case.json) shows the JSONL format.
 
 ```json
 {
@@ -44,17 +46,17 @@ Run `python bugseed.py path/to/case.json --out path/to/new-export`. Inputs and t
 
 The replacement declaration groups columns that contain the same kind of identifier. A group uses one stable mapping across all its columns, preserving equality and joins. The prototype replaces nonempty strings with tokens such as `bugseed_customer_1` and accepts the result only if the selected failure still occurs. A failed replacement is recorded and the original values remain. This is **not** anonymization or a privacy guarantee.
 
-The export contains `case.json`, the reduced CSV files, the reproduction script, `replay.py`, `report.json`, a short README, and a local `review.md` / `review.json` inventory. An optional `requirements.txt` pin is copied when named in the manifest; BugSeed never installs it automatically. The inventory lists files and hashes, per-column nonempty and distinct counts, cells still matching source values, simple value-shape cues, and code/manifest line numbers with possible credential or path cues. It does **not** copy cell values into the review text. Review **every file** before sending it anywhere; cues can miss sensitive information. The exported script may contain secrets, and structural facts or remaining values may still be sensitive.
+The export contains `case.json`, the reduced inputs, the reproduction script, `replay.py`, `report.json`, a short README, and a local `review.md` / `review.json` inventory. An optional `requirements.txt` pin is copied when named in the manifest; BugSeed never installs it automatically. The inventory lists files and hashes, CSV column and JSONL field-path counts, source-matching values, simple value-shape cues, and code/manifest line numbers with possible credential or path cues. It does **not** copy cell values into the review text. Review **every file** before sending it anywhere; cues can miss sensitive information. The exported script may contain secrets, and structural facts or remaining values may still be sensitive.
 
 ## Current limits
 
-- CSV rows are reduced one table at a time. JSON, nested fields, SQL text reduction, and automatic relationship discovery are future work.
+- CSV and JSONL records are reduced one input at a time. JSONL object keys are also tried for deletion. JSONL array-element, scalar-value, raw JSON document, Parquet, SQL text, and automatic relationship reduction are future work.
 - The user supplies the reproduction and selected failure marker. The tool does not infer root cause.
 - The runner uses temporary folders and timeouts, but it is not a security sandbox. A trusted reproduction script can still access the host.
 - The failure signature is exit code plus stderr regex. A matching signature can still represent a different underlying cause, so review the reduced case.
-- The final pass revisits all tables and, when the budget permits, checks that deleting any single remaining row loses the selected failure. `row_minimality_proven` records this narrow property. It does not establish global minimality, causal identity, or privacy safety. If the budget runs out, the report says so.
+- The final pass revisits all inputs and, when the budget permits, checks that deleting any single remaining record or JSONL object key loses the selected failure. `row_minimality_proven` and `json_key_minimality_proven` record these narrow properties. They do not establish global minimality, causal identity, or privacy safety. If the budget runs out, the report says so.
 - The sample is fictional. This prototype has not been piloted on a user's private data or tested for adoption.
-- Untouched CSV rows retain their original quoting and line endings. Rows changed by replacement are reserialized and must pass the selected-failure check.
+- Untouched CSV rows retain their original quoting and line endings; untouched JSONL lines retain their bytes. Rows changed by replacement or JSON key deletion are reserialized and must pass the selected-failure check.
 
 ## Read the project in a browser
 

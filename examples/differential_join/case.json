@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "script": "differential.py",
+  "files": ["before.py", "after.py", "shared.py"],
+  "command": ["{python}", "{script}", "before.py", "after.py", "{input:orders}", "{input:profiles}"],
+  "inputs": [
+    {"name": "orders", "path": "orders.csv", "format": "csv"},
+    {"name": "profiles", "path": "profiles.csv", "format": "csv"}
+  ],
+  "failure": {"exit_code": 1, "stderr_regex": "BUGSEED:OUTPUT_DIFFERENCE:rows"},
+  "timeout_seconds": 10,
+  "max_checks": 150
+}

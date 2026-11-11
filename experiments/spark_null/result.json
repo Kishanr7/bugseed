@@ -1,0 +1,21 @@
+{
+  "origin": "fictional author-written local PySpark before/after case",
+  "pyspark_version": "4.2.0",
+  "python_version": "3.11.9",
+  "java_home": "local Java runtime; path omitted from report",
+  "source_rows": {
+    "transactions": 3
+  },
+  "output_rows": {
+    "transactions": 1
+  },
+  "checks": 7,
+  "reduction_seconds_one_local_run": 51.302,
+  "row_minimality_proven": true,
+  "standalone_replay_passed": true,
+  "null_and_repaired_controls_passed": true,
+  "limits": [
+    "One Windows local[1] run with separate Spark startup per candidate.",
+    "No external user, authoring-time measure, migration version comparison or scale claim."
+  ]
+}

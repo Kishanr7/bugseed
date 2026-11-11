@@ -10,6 +10,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from bugseed import CaseError, load_case, run_case, write_tables  # noqa: E402
+from examples.differential.differential import ComparisonError, compare, decode_result  # noqa: E402
 
 
 class BugSeedTests(unittest.TestCase):
@@ -201,6 +202,139 @@ class BugSeedTests(unittest.TestCase):
             self.manifest.write_text(json.dumps(case))
             with self.assertRaisesRegex(CaseError, "max_checks"):
                 load_case(self.manifest)
+
+    def test_jsonl_reduces_replays_and_reviews_nested_values(self):
+        (self.case_dir / "records.jsonl").write_text(
+            '{"kind":"ordinary","contact":"fictional"}\n'
+            '{"kind":"trigger","details":{"value":null,"email":"owner@example.invalid"}}\n'
+            '{"kind":"ordinary","contact":"another"}\n', encoding="utf-8")
+        (self.case_dir / "reproduce.py").write_text(
+            "import json,sys\n"
+            "for line in open(sys.argv[1],encoding='utf-8'):\n"
+            " row=json.loads(line)\n"
+            " if (row.get('details',{}).get('value','missing') is None and "
+            "row.get('details',{}).get('email')=='owner@example.invalid'):\n"
+            "  print('BUGSEED:JSONL',file=sys.stderr);sys.exit(1)\n",
+            encoding="utf-8",
+        )
+        self.manifest.write_text(json.dumps({
+            "version": 1, "script": "reproduce.py",
+            "command": ["{python}", "{script}", "{input:records}"],
+            "inputs": [{"name": "records", "path": "records.jsonl", "format": "jsonl"}],
+            "failure": {"exit_code": 1, "stderr_regex": "BUGSEED:JSONL"},
+        }))
+        out = self.root / "export"
+        report = run_case(self.manifest, out)
+        self.assertEqual(report["output_rows"], {"records": 1})
+        self.assertTrue(report["row_minimality_proven"])
+        self.assertTrue(report["json_key_minimality_proven"])
+        reduced = json.loads((out / "records.jsonl").read_text(encoding="utf-8"))
+        self.assertEqual(reduced, {"details": {"value": None, "email": "owner@example.invalid"}})
+        replay = subprocess.run([sys.executable, str(out / "replay.py")], cwd=out,
+                                capture_output=True, text=True, check=False)
+        self.assertEqual(replay.returncode, 0, replay.stderr)
+        review = json.loads((out / "review.json").read_text(encoding="utf-8"))
+        nested = next(item for item in review["json_paths"] if item["path"] == '$["details"]["email"]')
+        self.assertEqual(nested["source_matching_values"], 1)
+        self.assertEqual(nested["value_cues"]["email_shape"], 1)
+        self.assertNotIn("owner@example.invalid", (out / "review.md").read_text(encoding="utf-8"))
+
+    def test_jsonl_unchanged_bytes_and_invalid_record(self):
+        original = b'{"key":"first"}\r\n{"key":"second"}'
+        (self.case_dir / "records.jsonl").write_bytes(original)
+        case = json.loads(self.manifest.read_text())
+        case["command"].append("{input:records}")
+        case["inputs"].append({"name": "records", "path": "records.jsonl", "format": "jsonl"})
+        self.manifest.write_text(json.dumps(case))
+        parsed, tables = load_case(self.manifest)
+        out = self.root / "roundtrip"
+        out.mkdir()
+        write_tables(out, parsed, tables)
+        self.assertEqual((out / "records.jsonl").read_bytes(), original)
+        (self.case_dir / "records.jsonl").write_text('{"key":"ok"}\n[]\n', encoding="utf-8")
+        with self.assertRaisesRegex(CaseError, "must be an object"):
+            load_case(self.manifest)
+
+    def test_jsonl_budget_does_not_claim_key_minimality(self):
+        (self.case_dir / "records.jsonl").write_text('{"a":1}\n', encoding="utf-8")
+        (self.case_dir / "reproduce.py").write_text(
+            "import sys\nprint('BUGSEED:ALWAYS',file=sys.stderr)\nsys.exit(1)\n", encoding="utf-8")
+        self.manifest.write_text(json.dumps({
+            "version": 1, "script": "reproduce.py",
+            "command": ["{python}", "{script}", "{input:records}"],
+            "inputs": [{"name": "records", "path": "records.jsonl", "format": "jsonl"}],
+            "failure": {"exit_code": 1, "stderr_regex": "BUGSEED:ALWAYS"},
+            "max_checks": 2,
+        }))
+        report = run_case(self.manifest, self.root / "export")
+        self.assertFalse(report["json_key_minimality_proven"])
+
+    def test_differential_comparison_preserves_duplicate_null_and_schema_semantics(self):
+        schema = [["value", "number"]]
+        self.assertEqual(compare((schema, [[1], [1]]), (schema, [[1]])),
+                         {"kind": "rows", "only_before": 1, "only_after": 0})
+        self.assertEqual(compare((schema, [[0]]), (schema, [[None]]))["kind"], "rows")
+        self.assertEqual(compare((schema, [[1], [2]]), (schema, [[2], [1]]))["kind"], "equal")
+        self.assertEqual(compare((schema, [[1]]), ([["value", "text"]], [[1]]))["kind"], "schema")
+        with self.assertRaises(ComparisonError):
+            decode_result('{"schema":[["a","number"]],"rows":[[]]}')
+        with self.assertRaises(ComparisonError):
+            decode_result('{"schema":[["a","number"]],"rows":[[NaN]]}')
+
+    def test_differential_example_reduces_and_copies_both_versions(self):
+        shutil.copytree(ROOT / "examples" / "differential", self.case_dir, dirs_exist_ok=True)
+        out = self.root / "export"
+        report = run_case(self.manifest, out)
+        self.assertEqual(report["output_rows"], {"transactions": 1})
+        self.assertTrue(report["row_minimality_proven"])
+        self.assertTrue((out / "before.py").is_file() and (out / "after.py").is_file())
+        replay = subprocess.run([sys.executable, str(out / "replay.py")], cwd=out,
+                                capture_output=True, text=True, check=False)
+        self.assertEqual(replay.returncode, 0, replay.stderr)
+        manifest = json.loads(self.manifest.read_text())
+        manifest["files"] = ["before.py", "before.py"]
+        self.manifest.write_text(json.dumps(manifest))
+        with self.assertRaisesRegex(CaseError, "files must contain"):
+            load_case(self.manifest)
+
+    def test_differential_transform_error_is_not_a_selected_difference(self):
+        shutil.copytree(ROOT / "examples" / "differential", self.case_dir, dirs_exist_ok=True)
+        (self.case_dir / "after.py").write_text("raise RuntimeError('different failure')\n", encoding="utf-8")
+        with self.assertRaisesRegex(CaseError, "different_failure"):
+            run_case(self.manifest, self.root / "export")
+
+    def test_differential_two_input_join_keeps_duplicate_relationship(self):
+        shutil.copytree(ROOT / "examples" / "differential_join", self.case_dir, dirs_exist_ok=True)
+        out = self.root / "export"
+        report = run_case(self.manifest, out)
+        self.assertEqual(report["output_rows"], {"orders": 1, "profiles": 2})
+        with (out / "orders.csv").open(newline="", encoding="utf-8") as handle:
+            order = list(csv.DictReader(handle))[0]
+        with (out / "profiles.csv").open(newline="", encoding="utf-8") as handle:
+            profiles = list(csv.DictReader(handle))
+        self.assertTrue(all(profile["customer_id"] == order["customer_id"] for profile in profiles))
+        self.assertTrue(report["row_minimality_proven"])
+        replay = subprocess.run([sys.executable, str(out / "replay.py")], cwd=out,
+                                capture_output=True, text=True, check=False)
+        self.assertEqual(replay.returncode, 0, replay.stderr)
+
+    def test_differential_duplicate_output_needs_two_input_rows(self):
+        shutil.copytree(ROOT / "examples" / "differential_duplicates", self.case_dir, dirs_exist_ok=True)
+        out = self.root / "export"
+        report = run_case(self.manifest, out)
+        self.assertEqual(report["output_rows"], {"events": 2})
+        self.assertTrue(report["row_minimality_proven"])
+        with (out / "events.csv").open(newline="", encoding="utf-8") as handle:
+            rows = list(csv.DictReader(handle))
+        self.assertEqual([row["customer_id"] for row in rows], ["A", "A"])
+        replay = subprocess.run([sys.executable, str(out / "replay.py")], cwd=out,
+                                capture_output=True, text=True, check=False)
+        self.assertEqual(replay.returncode, 0, replay.stderr)
+
+    def test_differential_example_runners_stay_identical(self):
+        canonical = (ROOT / "examples" / "differential" / "differential.py").read_bytes()
+        for folder in ("differential_join", "differential_duplicates"):
+            self.assertEqual((ROOT / "examples" / folder / "differential.py").read_bytes(), canonical)
 
 
 if __name__ == "__main__":

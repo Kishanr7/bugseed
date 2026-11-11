@@ -25,7 +25,7 @@ class PageParser(HTMLParser):
 
 def main() -> None:
     pages = sorted(DIST.glob("*.html"))
-    assert len(pages) >= 7, "expected dashboard and six document pages"
+    assert len(pages) >= 9, "expected dashboard and eight document pages"
     for page in pages:
         html = page.read_text(encoding="utf-8")
         parser = PageParser()

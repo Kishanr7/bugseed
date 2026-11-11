@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sample export review · BugSeed</title><link rel="stylesheet" href="style.css"></head><body><div class="shell"><aside class="side"><div class="mark">BugSeed</div><small>Local project workspace</small><nav aria-label="Documents"><a href="index.html" class="">Dashboard</a><a href="overview.html" class="">Overview</a><a href="market.html" class="">Who uses this?</a><a href="product.html" class="">Product specification</a><a href="synthetic.html" class="">First benchmark</a><a href="public.html" class="">Public cases and reducers</a><a href="review.html" class="active">Sample export review</a></nav><div class="privacy">Private local files<br>No hosting or account connection</div></aside><main class="main"><div class="top"><span>Project evidence and design</span><span>11 November 2026 · local copy</span></div><div class="content"><article class="doc"><p class="note">Fictional demo output. A real export needs direct inspection of every file.</p><h1 id="local-export-review">Local export review</h1>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sample export review · BugSeed</title><link rel="stylesheet" href="style.css"></head><body><div class="shell"><aside class="side"><div class="mark">BugSeed</div><small>Local project workspace</small><nav aria-label="Documents"><a href="index.html" class="">Dashboard</a><a href="overview.html" class="">Overview</a><a href="direction.html" class="">Where to invest</a><a href="market.html" class="">Who uses this?</a><a href="product.html" class="">Product specification</a><a href="synthetic.html" class="">First benchmark</a><a href="public.html" class="">Public cases and reducers</a><a href="differential.html" class="">Differential benchmark</a><a href="review.html" class="active">Sample export review</a></nav><div class="privacy">Private local files<br>No hosting or account connection</div></aside><main class="main"><div class="top"><span>Project evidence and design</span><span>11 November 2026 · local copy</span></div><div class="content"><article class="doc"><p class="note">Fictional demo output. A real export needs direct inspection of every file.</p><h1 id="local-export-review">Local export review</h1>
 <p><strong>Human review required before sharing.</strong> This inventory is a navigation aid, not a privacy clearance. It contains file and column names, but no cell values.</p>
 <h2 id="files">Files</h2>
 <table>
@@ -37,8 +37,8 @@
 </tr>
 <tr>
 <td><code>report.json</code></td>
-<td style="text-align: right;">4764</td>
-<td><code>df62fb8341bf29090271061cc4177d1a0943d067c8787d79e157bcfd57ac5047</code></td>
+<td style="text-align: right;">4803</td>
+<td><code>84bba513176a2742c21f230fe141b7952460f2582e4bbe1df24653716b1d7d68</code></td>
 </tr>
 <tr>
 <td><code>reproduce.py</code></td>
@@ -104,6 +104,28 @@
 </tr>
 </tbody>
 </table>
+<h2 id="jsonl-paths">JSONL paths</h2>
+<p>Paths identify fields, including nested fields and arrays. Values and source matches are counts, not a privacy score.</p>
+<table>
+<thead>
+<tr>
+<th>File / path</th>
+<th style="text-align: right;">Values</th>
+<th style="text-align: right;">Distinct</th>
+<th style="text-align: right;">Source matches</th>
+<th>Cues</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
 <h2 id="code-and-manifest-lines-to-inspect">Code and manifest lines to inspect</h2>
 <p>These cues do not show the matching text. Open the named file at the listed line.</p>
 <ul>
@@ -111,8 +133,8 @@
 </ul>
 <h2 id="before-sharing">Before sharing</h2>
 <ul>
-<li>[ ] Open every exported CSV and inspect all retained cells, headers, and row relationships.</li>
-<li>[ ] Open the reproduction script, case.json, replay.py, README.md, report.json, and this review inventory.</li>
+<li>[ ] Open every exported CSV/JSONL and inspect all retained values, headers or keys, and record relationships.</li>
+<li>[ ] Open the reproduction script, every supporting file, case.json, replay.py, README.md, report.json, and this review inventory.</li>
 <li>[ ] Check filenames, command arguments, regexes, source paths, comments, literals, error text, and inferred business facts.</li>
 <li>[ ] Confirm permission to share the code and data. Run replay.py again after any manual edit.</li>
 </ul>

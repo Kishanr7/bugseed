@@ -1,0 +1,4 @@
+{"message":"fictional_alpha"}
+{"id":"SYNTHETIC","payload":{"properties":{},"references":{"alpha":null,"beta":null,"gamma":null},"labels":{}}}
+{"message":"fictional_beta"}
+{"message":"fictional_gamma"}

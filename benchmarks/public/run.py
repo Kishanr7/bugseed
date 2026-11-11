@@ -48,15 +48,19 @@ def run() -> dict:
                 report = run_case(manifest, output)
                 replay = subprocess.run([sys.executable, str(output / "replay.py")], cwd=output,
                                         capture_output=True, text=True, check=False)
-                csv = (output / "records.csv").read_text(encoding="utf-8")
+                input_path = output / case["inputs"][0]["path"]
+                payload = input_path.read_text(encoding="utf-8")
                 if name == "duckdb_parquet_json_19366":
-                    witness = "SYNTHETIC" in csv and csv.count("\n") == 2
+                    records = [json.loads(line) for line in payload.splitlines()]
+                    references = records[0].get("payload", {}).get("references", {}) if len(records) == 1 else {}
+                    witness = (len(records) == 1 and isinstance(references, dict) and len(references) == 1
+                               and next(iter(references.values())) is None)
                 elif name == "duckdb_escape_22153":
-                    witness = '"a""b"' in csv
+                    witness = '"a""b"' in payload
                 else:
-                    witness = csv.count("Alice,Acme Corp") >= 20480 and 'Bob,"Beth, Bens. Co."' in csv
+                    witness = payload.count("Alice,Acme Corp") >= 20480 and 'Bob,"Beth, Bens. Co."' in payload
                 control = subprocess.run([sys.executable, str(directory / "control.py"),
-                                          str(output / "records.csv")], cwd=directory,
+                                          str(input_path)], cwd=directory,
                                          capture_output=True, text=True, check=False)
                 results.append({"case": name, "source": {
                     "duckdb_parquet_json_19366": "https://github.com/duckdb/duckdb/issues/19366",
@@ -67,6 +71,9 @@ def run() -> dict:
                     "output_rows": report["output_rows"]["records"],
                     "checks": report["checks"], "budget_exhausted": report["budget_exhausted"],
                     "row_minimality_proven": report["row_minimality_proven"],
+                    "json_key_minimality_proven": report["json_key_minimality_proven"],
+                    "source_bytes": (directory / case["inputs"][0]["path"]).stat().st_size,
+                    "output_bytes": input_path.stat().st_size,
                     "seconds": round(time.perf_counter() - started, 3),
                     "replay_passed": replay.returncode == 0,
                     "witness_passed": witness,

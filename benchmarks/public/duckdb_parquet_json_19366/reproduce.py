@@ -1,6 +1,6 @@
-"""Fictional CSV-wrapped variant of DuckDB issue 19366's public trigger."""
+"""Fictional JSONL variant of DuckDB issue 19366's public trigger."""
 
-import csv
+import json
 from pathlib import Path
 import sys
 import tempfile
@@ -9,15 +9,14 @@ import duckdb
 
 
 def check(path: Path, parquet_version: str = "V2") -> tuple[str, int]:
-    with path.open(newline="", encoding="utf-8") as handle:
-        records = list(csv.DictReader(handle))
+    records = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
     with tempfile.TemporaryDirectory(prefix="bugseed-parquet-json-") as folder:
         root = Path(folder)
         with duckdb.connect() as database:
             for row in records:
                 source = root / "input.json"
                 parquet = root / "input.parquet"
-                source.write_text(row["payload"], encoding="utf-8")
+                source.write_text(json.dumps(row), encoding="utf-8")
                 parquet.unlink(missing_ok=True)
                 try:
                     database.execute(

@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "script": "differential.py",
+  "files": ["before.py", "after.py"],
+  "command": ["{python}", "{script}", "before.py", "after.py", "{input:events}"],
+  "inputs": [{"name": "events", "path": "events.csv", "format": "csv"}],
+  "failure": {"exit_code": 1, "stderr_regex": "BUGSEED:OUTPUT_DIFFERENCE:rows"},
+  "timeout_seconds": 10,
+  "max_checks": 100
+}

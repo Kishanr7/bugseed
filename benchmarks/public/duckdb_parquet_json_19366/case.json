@@ -3,7 +3,7 @@
   "script": "reproduce.py",
   "requirements": "requirements.txt",
   "command": ["{python}", "{script}", "{input:records}"],
-  "inputs": [{"name": "records", "path": "records.csv", "format": "csv"}],
+  "inputs": [{"name": "records", "path": "records.jsonl", "format": "jsonl"}],
   "failure": {"exit_code": 1, "stderr_regex": "BUGSEED:PARQUET_V2_EMPTY_JSON"},
   "timeout_seconds": 10,
   "max_checks": 100

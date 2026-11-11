@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "script": "spark_compare.py",
+  "requirements": "requirements.txt",
+  "files": ["before.py", "after.py", "differential.py"],
+  "command": ["{python}", "{script}", "{input:transactions}"],
+  "inputs": [{"name": "transactions", "path": "transactions.csv", "format": "csv"}],
+  "failure": {"exit_code": 1, "stderr_regex": "BUGSEED:OUTPUT_DIFFERENCE:rows"},
+  "timeout_seconds": 90,
+  "max_checks": 12
+}

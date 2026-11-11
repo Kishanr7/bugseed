@@ -1,0 +1,84 @@
+{
+  "origin": "fictional author-written Python/SQLite transformations with generic differential runner",
+  "scope": "three local examples; no PySpark, independent user, authoring-time measurement or speed claim",
+  "results": [
+    {
+      "case": "null_aggregate",
+      "source_rows": {
+        "transactions": 5
+      },
+      "output_rows": {
+        "transactions": 1
+      },
+      "checks": 7,
+      "seconds_one_local_run": 0.871,
+      "before_rows": [
+        [
+          "C",
+          0
+        ]
+      ],
+      "after_rows": [
+        [
+          "C",
+          null
+        ]
+      ],
+      "standalone_replay_passed": true,
+      "row_minimality_proven": true
+    },
+    {
+      "case": "join_fanout",
+      "source_rows": {
+        "orders": 4,
+        "profiles": 5
+      },
+      "output_rows": {
+        "orders": 1,
+        "profiles": 2
+      },
+      "checks": 16,
+      "seconds_one_local_run": 2.082,
+      "before_rows": [
+        [
+          "A",
+          10
+        ]
+      ],
+      "after_rows": [
+        [
+          "A",
+          20
+        ]
+      ],
+      "standalone_replay_passed": true,
+      "row_minimality_proven": true
+    },
+    {
+      "case": "duplicate_rows",
+      "source_rows": {
+        "events": 4
+      },
+      "output_rows": {
+        "events": 2
+      },
+      "checks": 8,
+      "seconds_one_local_run": 0.981,
+      "before_rows": [
+        [
+          "A"
+        ]
+      ],
+      "after_rows": [
+        [
+          "A"
+        ],
+        [
+          "A"
+        ]
+      ],
+      "standalone_replay_passed": true,
+      "row_minimality_proven": true
+    }
+  ]
+}

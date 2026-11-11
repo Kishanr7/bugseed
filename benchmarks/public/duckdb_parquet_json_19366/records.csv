@@ -1,5 +1,0 @@
-id,payload
-1,"{""message"":""fictional_alpha""}"
-2,"{""id"":""SYNTHETIC"",""payload"":{""properties"":{},""references"":{""alpha"":null,""beta"":null,""gamma"":null},""labels"":{}}}"
-3,"{""message"":""fictional_beta""}"
-4,"{""message"":""fictional_gamma""}"
