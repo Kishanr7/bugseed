@@ -33,9 +33,9 @@ The recipient does not need BugSeed. The workflow remains local and has no produ
 
 ## Measured technical evidence
 
-- 36 integration tests pass locally; private Windows/Ubuntu CI must pass this revision before acceptance.
+- 37 integration tests pass locally; private Windows/Ubuntu CI must pass this revision before acceptance.
 - Three assistant-authored first-use and three different repeat-use workflows pass mechanically.
-- Fourteen adversarial workflow cases pass. They found seven defects in review generation, export atomicity/interruption, transform shape validation, timeout cleanup and path-safe guidance; each is fixed and documented.
+- Fifteen adversarial workflow cases pass. They found seven defects in review generation, export atomicity/interruption, transform shape validation, timeout cleanup and path-safe guidance; each is fixed and documented.
 - Five fictional general cases replay their intended witness.
 - Three generic differential classes reduce and replay: null aggregate, join fanout and duplicate output.
 - Public-issue-derived DuckDB cases include two useful reductions and one scale-dependent case that exhausted its budget.

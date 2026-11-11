@@ -39,6 +39,7 @@ The machine result is
 - interrupted export publication leaves neither a final nor staging folder;
 - non-ASCII paths and fixture values reduce and replay; and
 - a damaged exported fixture fails standalone replay.
+- an exported replay terminates a nested transform tree on timeout.
 
 ## Known boundaries, not defects
 

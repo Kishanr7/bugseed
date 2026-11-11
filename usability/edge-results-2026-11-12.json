@@ -1,8 +1,8 @@
 {
   "evidence_type": "assistant-authored adversarial workflow test",
   "external_users": 0,
-  "passed": 14,
-  "total": 14,
+  "passed": 15,
+  "total": 15,
   "results": [
     {
       "case": "equal starter is not ready",
@@ -20,7 +20,7 @@
       "case": "existing export is preserved",
       "passed": true,
       "expected": "refuse without mutation",
-      "observed": "output already exists: C:\\Users\\Kishan\\AppData\\Local\\Temp\\bugseed-edge-cases-0j2wd7r_\\collision-export"
+      "observed": "output already exists: C:\\Users\\Kishan\\AppData\\Local\\Temp\\bugseed-edge-cases-c0wbq77r\\collision-export"
     },
     {
       "case": "transform exception is not selected",
@@ -87,6 +87,12 @@
       "passed": true,
       "expected": "replay exit 1",
       "observed": "replay=1"
+    },
+    {
+      "case": "exported replay kills a timed-out child tree",
+      "passed": true,
+      "expected": "replay exit 1 with timeout message",
+      "observed": "replay=1, timed_out=True"
     }
   ]
 }

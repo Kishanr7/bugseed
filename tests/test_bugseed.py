@@ -418,6 +418,17 @@ class BugSeedTests(unittest.TestCase):
         self.assertEqual(machine.returncode, 0, machine.stderr)
         self.assertTrue(json.loads(machine.stdout)["ready_to_reduce"])
 
+    def test_reduce_cli_json_output_remains_machine_readable(self):
+        export = self.root / "json-cli-export"
+        run = subprocess.run([sys.executable, str(ROOT / "bugseed.py"), str(self.manifest),
+                              "--out", str(export), "--json"], capture_output=True,
+                             text=True, check=False)
+        self.assertEqual(run.returncode, 0, run.stderr)
+        payload = json.loads(run.stdout)
+        self.assertEqual(payload["final_result"], "selected_failure")
+        self.assertNotIn("history", payload)
+        self.assertTrue((export / "report.json").is_file())
+
     def test_export_is_atomic_when_review_generation_fails(self):
         export = self.root / "atomic-export"
         with patch("bugseed.write_review", side_effect=RuntimeError("synthetic review failure")):

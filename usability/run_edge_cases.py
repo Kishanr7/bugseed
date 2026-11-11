@@ -210,6 +210,24 @@ def main() -> None:
         results.append(result("damaged export fails replay", damaged_replay.returncode == 1,
                               "replay exit 1", f"replay={damaged_replay.returncode}"))
 
+        replay_timeout = root / "replay-timeout"
+        replay_timeout_export = root / "replay-timeout-export"
+        create_scaffold(replay_timeout, "csv", "null")
+        run_case(replay_timeout / "case.json", replay_timeout_export)
+        after = (replay_timeout_export / "after.py").read_text(encoding="utf-8")
+        (replay_timeout_export / "after.py").write_text(
+            after.replace("def transform(rows):", "def transform(rows):\n    __import__('time').sleep(1)", 1),
+            encoding="utf-8")
+        edit_json(replay_timeout_export / "case.json",
+                  lambda case: case.update(timeout_seconds=0.05))
+        timeout_replay = subprocess.run(
+            [sys.executable, str(replay_timeout_export / "replay.py")],
+            cwd=replay_timeout_export, capture_output=True, text=True, check=False)
+        results.append(result("exported replay kills a timed-out child tree",
+                              timeout_replay.returncode == 1 and "timed out" in timeout_replay.stderr,
+                              "replay exit 1 with timeout message",
+                              f"replay={timeout_replay.returncode}, timed_out={'timed out' in timeout_replay.stderr}"))
+
     payload = {
         "evidence_type": "assistant-authored adversarial workflow test",
         "external_users": 0,

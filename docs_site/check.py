@@ -46,7 +46,7 @@ def main() -> None:
     assert "5 / 5" in dashboard and "2 / 3" in dashboard
     assert "Public cases and reducers" in dashboard
     assert "Who uses this?" in dashboard
-    assert "6 / 6" in dashboard and "14 / 14" in dashboard
+    assert "6 / 6" in dashboard and "15 / 15" in dashboard
     assert "Synthetic usability trials" in dashboard and "Edge cases and defects" in dashboard
     print(f"Validated {len(pages)} local HTML pages and their links/resources")
 
