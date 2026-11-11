@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 
 
-TRANSFORM = '''"""Edit transform() to emit this version's deterministic output rows."""
+CSV_TRANSFORM = '''"""Edit transform() to emit this version's deterministic output rows."""
 
 import csv
 import json
@@ -23,6 +23,27 @@ with open(sys.argv[1], newline="", encoding="utf-8") as handle:
     columns = reader.fieldnames or []
 result = transform(rows)
 print(json.dumps({"schema": [[column, "text"] for column in columns],
+                  "rows": [[row.get(column) for column in columns] for row in result]}))
+'''
+
+JSONL_TRANSFORM = '''"""Edit transform() to emit this version's deterministic output rows."""
+
+import json
+import sys
+
+
+def transform(rows):
+    # Replace this identity example with the original/refactored logic.
+    return rows
+
+
+with open(sys.argv[1], encoding="utf-8") as handle:
+    rows = [json.loads(line) for line in handle if line.strip()]
+if not all(isinstance(row, dict) for row in rows):
+    raise ValueError("JSONL records must be objects")
+columns = sorted({key for row in rows for key in row})
+result = transform(rows)
+print(json.dumps({"schema": [[column, "json"] for column in columns],
                   "rows": [[row.get(column) for column in columns] for row in result]}))
 '''
 
@@ -92,9 +113,9 @@ if __name__ == "__main__":
 
 START = '''# Start here
 
-1. Replace `records.csv` with a small permitted fixture. Keep the filename or update `case.json`.
+1. Replace `{fixture}` with a small permitted {format_name} fixture. Keep the filename or update `case.json`.
 2. Edit only `transform()` in `before.py` and `after.py` first. Each script must emit exactly one JSON object with ordered `schema` and `rows`.
-3. Run `python differential.py before.py after.py records.csv`.
+3. Run `python differential.py before.py after.py {fixture}`.
    - Exit 1 with `BUGSEED:OUTPUT_DIFFERENCE:rows` means the starter oracle is ready.
    - If the intended change is schema-only, change `case.json` from `rows` to `schema`.
    - Exit 0 means the transformations are still equal. Exit 2 is a wrapper/runner problem, not a selected difference.
@@ -105,35 +126,44 @@ The starter is deliberately an equal identity transform. BugSeed must refuse to 
 '''
 
 
-def create_scaffold(output: Path) -> None:
+def create_scaffold(output: Path, input_format: str = "csv") -> None:
+    if input_format not in {"csv", "jsonl"}:
+        raise ValueError(f"unsupported starter format: {input_format}")
     if output.exists():
         raise FileExistsError(f"destination already exists: {output}")
     output.mkdir(parents=True)
+    fixture = "records.csv" if input_format == "csv" else "records.jsonl"
     manifest = {
         "version": 1,
         "script": "differential.py",
         "files": ["before.py", "after.py"],
         "command": ["{python}", "{script}", "before.py", "after.py", "{input:records}"],
-        "inputs": [{"name": "records", "path": "records.csv", "format": "csv"}],
+        "inputs": [{"name": "records", "path": fixture, "format": input_format}],
         "failure": {"exit_code": 1, "stderr_regex": "BUGSEED:OUTPUT_DIFFERENCE:rows"},
         "timeout_seconds": 30,
         "max_checks": 100,
     }
     (output / "case.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
-    (output / "before.py").write_text(TRANSFORM, encoding="utf-8")
-    (output / "after.py").write_text(TRANSFORM, encoding="utf-8")
+    transform = CSV_TRANSFORM if input_format == "csv" else JSONL_TRANSFORM
+    (output / "before.py").write_text(transform, encoding="utf-8")
+    (output / "after.py").write_text(transform, encoding="utf-8")
     (output / "differential.py").write_text(RUNNER, encoding="utf-8")
-    (output / "records.csv").write_text("record_id,value\nexample,replace-me\n", encoding="utf-8")
-    (output / "START_HERE.md").write_text(START, encoding="utf-8")
+    fixture_text = ("record_id,value\nexample,replace-me\n" if input_format == "csv"
+                    else '{"record_id":"example","value":"replace-me"}\n')
+    (output / fixture).write_text(fixture_text, encoding="utf-8")
+    (output / "START_HERE.md").write_text(
+        START.format(fixture=fixture, format_name=input_format.upper()), encoding="utf-8")
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", required=True, type=Path, help="new starter folder")
+    parser.add_argument("--format", choices=("csv", "jsonl"), default="csv",
+                        help="fixture format (default: csv)")
     args = parser.parse_args()
     try:
-        create_scaffold(args.out.resolve())
-    except OSError as error:
+        create_scaffold(args.out.resolve(), args.format)
+    except (OSError, ValueError) as error:
         parser.exit(2, f"BugSeed scaffold: {error}\n")
     print(args.out.resolve())
     return 0

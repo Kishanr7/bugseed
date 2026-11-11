@@ -373,6 +373,21 @@ class BugSeedTests(unittest.TestCase):
         with self.assertRaisesRegex(CaseError, "baseline does not match"):
             run_case(starter / "case.json", self.root / "export")
 
+    def test_jsonl_differential_scaffold_is_runnable_and_validated(self):
+        starter = self.root / "jsonl-starter"
+        create_scaffold(starter, "jsonl")
+        case, tables = load_case(starter / "case.json")
+        self.assertEqual(case["inputs"][0]["format"], "jsonl")
+        self.assertEqual(tables["records"].rows,
+                         [{"record_id": "example", "value": "replace-me"}])
+        run = subprocess.run([sys.executable, "differential.py", "before.py", "after.py",
+                              "records.jsonl"], cwd=starter, capture_output=True,
+                             text=True, check=False)
+        self.assertEqual(run.returncode, 0, run.stderr)
+        self.assertEqual(json.loads(run.stdout)["kind"], "equal")
+        with self.assertRaisesRegex(ValueError, "unsupported starter format"):
+            create_scaffold(self.root / "bad-starter", "parquet")
+
 
 if __name__ == "__main__":
     unittest.main()
