@@ -2,6 +2,8 @@
 
 BugSeed turns a data-dependent failure into a smaller, replayable example. This is a local Python prototype, not a published product. It accepts a reproduction script, CSV or JSONL inputs, and a precise failure signature. It removes records, tries declared CSV value substitutions and JSON object-key deletions, and reruns the script after every change. The export is a normal folder that another developer can run without installing BugSeed.
 
+Start with the [private v1 status](docs/V1_STATUS.md) for the implemented workflow, measured evidence, and remaining decision gates.
+
 The [product direction and credit decision](docs/PRODUCT_DIRECTION.md) compares BugSeed with a differential debugger, BackfillGuard and Spark Regression CI. The [market assessment](docs/MARKET_ASSESSMENT.md) explains likely users, repeat use, competitors, and validation gates. The motivating problem, planned user experience, feature map, architecture, risks, and release gates are in [docs/PRODUCT_SPEC.md](docs/PRODUCT_SPEC.md). The [private pilot guide](docs/PILOT_GUIDE.md) defines the independent authoring test but has not been run. The [differential benchmark](benchmarks/DIFFERENTIAL_2026-11-11.md) reports three local before/after examples and two Spark proofs. The [fictional-case benchmark](benchmarks/BENCHMARK_2026-11-10.md) records five other cases and the quote-fidelity fix. The [public upstream benchmark](benchmarks/PUBLIC_CASES.md) records three pinned DuckDB runs and a `dfshrink` comparison. The earlier research and feasibility experiments are in `../outputs/idea-research-2026-11-09/`.
 
 ## Try the fictional demo

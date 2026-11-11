@@ -1,0 +1,108 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Private v1 status · BugSeed</title><link rel="stylesheet" href="style.css"></head><body><div class="shell"><aside class="side"><div class="mark">BugSeed</div><small>Local project workspace</small><nav aria-label="Documents"><a href="index.html" class="">Dashboard</a><a href="overview.html" class="">Overview</a><a href="contributing.html" class="">Contributing safely</a><a href="security.html" class="">Security policy</a><a href="direction.html" class="">Where to invest</a><a href="market.html" class="">Who uses this?</a><a href="product.html" class="">Product specification</a><a href="status.html" class="active">Private v1 status</a><a href="pilot.html" class="">Private pilot guide</a><a href="synthetic.html" class="">First benchmark</a><a href="public.html" class="">Public cases and reducers</a><a href="differential.html" class="">Differential benchmark</a><a href="review.html" class="">Sample export review</a></nav><div class="privacy">Private local files<br>No hosting or account connection</div></aside><main class="main"><div class="top"><span>Project evidence and design</span><span>11 November 2026 · local copy</span></div><div class="content"><article class="doc"><h1 id="private-v1-status-and-handoff">Private v1 status and handoff</h1>
+<p><strong>As of 11 November 2026:</strong> BugSeed is a technically usable private local v1 and a conditionally promising Differential Pipeline Debugger experiment. It is not market-validated, not published, and not proven safe for arbitrary private data.</p>
+<h2 id="what-someone-can-do-today">What someone can do today</h2>
+<ol>
+<li>Install the repository in an isolated Python 3.11+ environment.</li>
+<li>Run <code>bugseed-new-differential --out CASE_FOLDER</code> for CSV or add <code>--format jsonl</code>.</li>
+<li>Replace the fictional fixture and edit the two transformation wrappers.</li>
+<li>Run the generated comparator, then <code>bugseed-check CASE_FOLDER/case.json</code> to validate the selected baseline once.</li>
+<li>Run <code>bugseed CASE_FOLDER/case.json --out NEW_EXPORT</code> to reduce records and supported JSON object keys.</li>
+<li>Inspect <code>review.md</code>, every exported file and dependency implication.</li>
+<li>Run <code>python replay.py</code> in the export and hand the ordinary folder to a permitted recipient.</li>
+</ol>
+<p>The recipient does not need BugSeed. The workflow remains local and has no product service, analytics, account, model call or hosted upload.</p>
+<h2 id="acceptance-matrix">Acceptance matrix</h2>
+<table>
+<thead>
+<tr>
+<th>Area</th>
+<th>Current evidence</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Local reduction</td>
+<td>CSV/JSONL records, JSONL object keys, multi-input final pass, selected marker and bounded checks</td>
+<td>Implemented</td>
+</tr>
+<tr>
+<td>Difference semantics</td>
+<td>Exact ordered schema, duplicate-sensitive unordered rows, null/value distinction, selected engine-error envelope</td>
+<td>Implemented for documented contracts</td>
+</tr>
+<tr>
+<td>Recipient handoff</td>
+<td>Standalone replay, report, dependency note and value-free review navigation</td>
+<td>Implemented; human review mandatory</td>
+</tr>
+<tr>
+<td>Author setup</td>
+<td>CSV/JSONL starter command and baseline-only check command</td>
+<td>Implemented; independent usability unmeasured</td>
+</tr>
+<tr>
+<td>Spark feasibility</td>
+<td>Same-version function case and documented 3.5.7→4.2.0 ANSI-default case</td>
+<td>Two narrow authored proofs</td>
+</tr>
+<tr>
+<td>Spark candidate cost</td>
+<td>Persistent workers reduced two single observations while retaining fresh final replay</td>
+<td>Internal experiment; no general reset guarantee</td>
+</tr>
+<tr>
+<td>Independent technical cases</td>
+<td>Three public-issue-derived DuckDB fixtures, two materially reduced</td>
+<td>Adapted evidence, not reporter/user cases</td>
+</tr>
+<tr>
+<td>Cross-platform core</td>
+<td>Private CI installs/runs package, tests, scaffolds and browser docs on Windows and Ubuntu</td>
+<td>Passing</td>
+</tr>
+<tr>
+<td>Privacy</td>
+<td>Source-value review cues, no hosted data path, contribution/issue safeguards</td>
+<td>Risk reduced, never certified anonymous</td>
+</tr>
+<tr>
+<td>Independent authoring</td>
+<td>Timed protocol and empty de-identified log</td>
+<td>Not run; zero participants</td>
+</tr>
+<tr>
+<td>Repeat use</td>
+<td>Requires separate later cases from pilot teams</td>
+<td>No evidence</td>
+</tr>
+<tr>
+<td>Public open source release</td>
+<td>MIT license and contribution/security files prepared</td>
+<td>Not authorized; repository remains private</td>
+</tr>
+</tbody>
+</table>
+<h2 id="measured-technical-evidence">Measured technical evidence</h2>
+<ul>
+<li>30 integration tests pass locally and in private Windows/Ubuntu CI.</li>
+<li>Five fictional general cases replay their intended witness.</li>
+<li>Three generic differential classes reduce and replay: null aggregate, join fanout and duplicate output.</li>
+<li>Public-issue-derived DuckDB cases include two useful reductions and one scale-dependent case that exhausted its budget.</li>
+<li>Same-version PySpark fresh-process observation: 3→1 rows, seven checks, 51.302 seconds.</li>
+<li>Cross-version Spark fresh-process observation: 3→1 rows, seven checks, 74.644 seconds.</li>
+<li>Persistent-worker observations retained the same results in 23.541 and 30.962 seconds, including fresh final verification; these are not statistical speed claims.</li>
+</ul>
+<p>All fixtures and technical measurements above were prepared and run by the assistant. They are not Kishan-completed work, external adoption, or career outcome evidence.</p>
+<h2 id="known-stop-signs">Known stop signs</h2>
+<ul>
+<li>Do not run untrusted scripts. Temporary directories are not a sandbox.</li>
+<li>Do not share an export because the failure still reproduces. Review every file first.</li>
+<li>Do not use the current reducer for intermittent, networked, destructive, performance-only or production-scale cases.</li>
+<li>Do not expose persistent session reuse in the public CLI until adapter state-reset rules cover configuration, temporary views, UDFs and external effects.</li>
+<li>Do not claim success ratio, user demand or repeat use from authored benchmarks.</li>
+<li>Do not publish the repository, releases, packages, Pages, results or pilot materials without Kishan's later explicit instruction.</li>
+</ul>
+<h2 id="honest-product-decision">Honest product decision</h2>
+<p>Continue only as a bounded private Differential Pipeline Debugger pilot. The technical engine is credible enough to test with independent authors. The market case is still conditional because a developer may spend more time wrapping transformations and defining the oracle than they save by reduction.</p>
+<p>The next decision-changing evidence is not another feature. It is three independent, permitted timed attempts using the <a href="pilot.html">private pilot protocol</a>, followed by at least one genuinely separate repeat use. Until Kishan authorizes repository sharing or participant outreach, the log must remain empty and no adoption claim is allowed.</p></article></div><div class="footer">Generated from local Markdown and JSON. Rebuild after source changes.</div></main></div></body></html>

@@ -1,0 +1,59 @@
+# Private v1 status and handoff
+
+**As of 11 November 2026:** BugSeed is a technically usable private local v1 and a conditionally promising Differential Pipeline Debugger experiment. It is not market-validated, not published, and not proven safe for arbitrary private data.
+
+## What someone can do today
+
+1. Install the repository in an isolated Python 3.11+ environment.
+2. Run `bugseed-new-differential --out CASE_FOLDER` for CSV or add `--format jsonl`.
+3. Replace the fictional fixture and edit the two transformation wrappers.
+4. Run the generated comparator, then `bugseed-check CASE_FOLDER/case.json` to validate the selected baseline once.
+5. Run `bugseed CASE_FOLDER/case.json --out NEW_EXPORT` to reduce records and supported JSON object keys.
+6. Inspect `review.md`, every exported file and dependency implication.
+7. Run `python replay.py` in the export and hand the ordinary folder to a permitted recipient.
+
+The recipient does not need BugSeed. The workflow remains local and has no product service, analytics, account, model call or hosted upload.
+
+## Acceptance matrix
+
+| Area | Current evidence | Status |
+| --- | --- | --- |
+| Local reduction | CSV/JSONL records, JSONL object keys, multi-input final pass, selected marker and bounded checks | Implemented |
+| Difference semantics | Exact ordered schema, duplicate-sensitive unordered rows, null/value distinction, selected engine-error envelope | Implemented for documented contracts |
+| Recipient handoff | Standalone replay, report, dependency note and value-free review navigation | Implemented; human review mandatory |
+| Author setup | CSV/JSONL starter command and baseline-only check command | Implemented; independent usability unmeasured |
+| Spark feasibility | Same-version function case and documented 3.5.7→4.2.0 ANSI-default case | Two narrow authored proofs |
+| Spark candidate cost | Persistent workers reduced two single observations while retaining fresh final replay | Internal experiment; no general reset guarantee |
+| Independent technical cases | Three public-issue-derived DuckDB fixtures, two materially reduced | Adapted evidence, not reporter/user cases |
+| Cross-platform core | Private CI installs/runs package, tests, scaffolds and browser docs on Windows and Ubuntu | Passing |
+| Privacy | Source-value review cues, no hosted data path, contribution/issue safeguards | Risk reduced, never certified anonymous |
+| Independent authoring | Timed protocol and empty de-identified log | Not run; zero participants |
+| Repeat use | Requires separate later cases from pilot teams | No evidence |
+| Public open source release | MIT license and contribution/security files prepared | Not authorized; repository remains private |
+
+## Measured technical evidence
+
+- 30 integration tests pass locally and in private Windows/Ubuntu CI.
+- Five fictional general cases replay their intended witness.
+- Three generic differential classes reduce and replay: null aggregate, join fanout and duplicate output.
+- Public-issue-derived DuckDB cases include two useful reductions and one scale-dependent case that exhausted its budget.
+- Same-version PySpark fresh-process observation: 3→1 rows, seven checks, 51.302 seconds.
+- Cross-version Spark fresh-process observation: 3→1 rows, seven checks, 74.644 seconds.
+- Persistent-worker observations retained the same results in 23.541 and 30.962 seconds, including fresh final verification; these are not statistical speed claims.
+
+All fixtures and technical measurements above were prepared and run by the assistant. They are not Kishan-completed work, external adoption, or career outcome evidence.
+
+## Known stop signs
+
+- Do not run untrusted scripts. Temporary directories are not a sandbox.
+- Do not share an export because the failure still reproduces. Review every file first.
+- Do not use the current reducer for intermittent, networked, destructive, performance-only or production-scale cases.
+- Do not expose persistent session reuse in the public CLI until adapter state-reset rules cover configuration, temporary views, UDFs and external effects.
+- Do not claim success ratio, user demand or repeat use from authored benchmarks.
+- Do not publish the repository, releases, packages, Pages, results or pilot materials without Kishan's later explicit instruction.
+
+## Honest product decision
+
+Continue only as a bounded private Differential Pipeline Debugger pilot. The technical engine is credible enough to test with independent authors. The market case is still conditional because a developer may spend more time wrapping transformations and defining the oracle than they save by reduction.
+
+The next decision-changing evidence is not another feature. It is three independent, permitted timed attempts using the [private pilot protocol](PILOT_GUIDE.md), followed by at least one genuinely separate repeat use. Until Kishan authorizes repository sharing or participant outreach, the log must remain empty and no adoption claim is allowed.
