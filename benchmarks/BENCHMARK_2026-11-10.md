@@ -10,9 +10,9 @@ Run `python benchmarks/run.py` from the repository root. The committed [machine-
 | `decimal_pair` | Binary-float total differs for 0.1 + 0.2 | 6 → 2 | 11 / 8 | Replayed; amount replacement rejected; witness passed |
 | `json_payload` | Nested null inside a JSON string field | 5 → 1 | 8 / 7 | Replayed; payload replacement rejected; witness passed |
 | `orphan_reference` | Payment references an absent account | 8 → 1 | 10 / 10 | Replayed; original orphan witness passed |
-| `quoted_empty` | Bare empty field differs from quoted empty field | 3 → none | 1 / 1 | **Unsupported:** CSV parse/write loses quoting distinction before baseline check |
+| `quoted_empty` | Bare empty field differs from quoted empty field | 3 → 2 | 6 / 5 | Replayed after raw CSV record preservation; witness check passed |
 
-Every raw source fixture produced its declared marker. The first four exported packages passed their standalone replay and a second case-specific check of the intended witness. The one-row baseline reached the same row count in every supported case. BugSeed reduced check count in one case, tied in one, and used more in two. These five cases do not establish superior reduction quality or speed.
+Every raw source fixture produced its declared marker. All five exported packages passed their standalone replay and a second case-specific check of the intended witness. The one-row baseline reached the same row count in every case. BugSeed reduced check count in one case, tied in one, and used more in three. These five cases do not establish superior reduction quality or speed.
 
 The orphan marker is deliberately broad. A separate control with a *different* payment made orphaned also matches the marker. The actual BugSeed export retained the original orphan payment, but the control demonstrates that an exit code and regex alone can accept a changed causal witness. A real case should use a tighter oracle or additional controls, then inspect the export.
 
@@ -21,7 +21,7 @@ The JSON payload case contains an email-shaped string in a separate `note` colum
 ## Limits and next decisions
 
 - This is five hand-authored cases, not the planned ten-case public benchmark or a user pilot. The earlier proposed eight-of-ten gate has **not** been evaluated.
-- The CSV serializer cannot preserve quote-level distinctions. A byte-preserving CSV adapter or a raw-text reducer is required before cases such as `quoted_empty` are supported.
+- The first run could not handle `quoted_empty` because CSV parse/write erased the quote distinction. The current adapter retains raw records for untouched rows, so this case now passes. Rows changed by value replacement are still reserialized and must be checked by the failure oracle.
 - Row-only reduction cannot simplify nested JSON. It can find the single row containing a nested trigger, then stops.
 - Failure signatures can match changed causes. Case-specific witness checks are benchmark controls; they are not automatically generated for real users.
 - Check counts measure executable predicate calls, not authoring effort. The biggest usability risk remains how long a developer takes to write a good reproducer and oracle.

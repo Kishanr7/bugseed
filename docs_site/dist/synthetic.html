@@ -1,0 +1,64 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>First benchmark · BugSeed</title><link rel="stylesheet" href="style.css"></head><body><div class="shell"><aside class="side"><div class="mark">BugSeed</div><small>Local project workspace</small><nav aria-label="Documents"><a href="index.html" class="">Dashboard</a><a href="overview.html" class="">Overview</a><a href="product.html" class="">Product specification</a><a href="synthetic.html" class="active">First benchmark</a><a href="public.html" class="">Public cases and reducers</a><a href="review.html" class="">Sample export review</a></nav><div class="privacy">Private local files<br>No hosting or account connection</div></aside><main class="main"><div class="top"><span>Project evidence and design</span><span>11 November 2026 · local copy</span></div><div class="content"><article class="doc"><h1 id="first-independent-case-benchmark-10-november-2026">First independent-case benchmark — 10 November 2026</h1>
+<p>This is a <strong>small local benchmark of cases separate from the original join-fanout demo</strong>. All five cases are fictional, authored after the first prototype, and use Python's standard library. They are not independent users' reports or evidence of adoption. The quoted-empty case adapts a representation distinction discussed in <a href="https://github.com/duckdb/duckdb/issues/25501">DuckDB issue 25501</a>; this benchmark does not run DuckDB or claim to reproduce that engine bug.</p>
+<p>Run <code>python benchmarks/run.py</code> from the repository root. The committed <a href="../../benchmarks/results-2026-11-10.json">machine-readable result</a> was produced with Python 3.13.15 on Windows 11. Each case first runs from its raw source files to confirm its declared failure. The script then runs BugSeed and a simple one-row-at-a-time deletion baseline. Both use the same candidate serialization and selected-failure check. The comparator has no replacement feature, so its check counts do not represent an existing reduction product. Times are single local observations, not performance claims.</p>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>What it probes</th>
+<th style="text-align: right;">Source rows → BugSeed rows</th>
+<th style="text-align: right;">BugSeed checks / one-row checks</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>event_order</code></td>
+<td>Update appears before creation of the same entity</td>
+<td style="text-align: right;">8 → 2</td>
+<td style="text-align: right;">8 / 10</td>
+<td>Replayed; witness check passed</td>
+</tr>
+<tr>
+<td><code>decimal_pair</code></td>
+<td>Binary-float total differs for 0.1 + 0.2</td>
+<td style="text-align: right;">6 → 2</td>
+<td style="text-align: right;">11 / 8</td>
+<td>Replayed; amount replacement rejected; witness passed</td>
+</tr>
+<tr>
+<td><code>json_payload</code></td>
+<td>Nested null inside a JSON string field</td>
+<td style="text-align: right;">5 → 1</td>
+<td style="text-align: right;">8 / 7</td>
+<td>Replayed; payload replacement rejected; witness passed</td>
+</tr>
+<tr>
+<td><code>orphan_reference</code></td>
+<td>Payment references an absent account</td>
+<td style="text-align: right;">8 → 1</td>
+<td style="text-align: right;">10 / 10</td>
+<td>Replayed; original orphan witness passed</td>
+</tr>
+<tr>
+<td><code>quoted_empty</code></td>
+<td>Bare empty field differs from quoted empty field</td>
+<td style="text-align: right;">3 → 2</td>
+<td style="text-align: right;">6 / 5</td>
+<td>Replayed after raw CSV record preservation; witness check passed</td>
+</tr>
+</tbody>
+</table>
+<p>Every raw source fixture produced its declared marker. All five exported packages passed their standalone replay and a second case-specific check of the intended witness. The one-row baseline reached the same row count in every case. BugSeed reduced check count in one case, tied in one, and used more in three. These five cases do not establish superior reduction quality or speed.</p>
+<p>The orphan marker is deliberately broad. A separate control with a <em>different</em> payment made orphaned also matches the marker. The actual BugSeed export retained the original orphan payment, but the control demonstrates that an exit code and regex alone can accept a changed causal witness. A real case should use a tighter oracle or additional controls, then inspect the export.</p>
+<p>The JSON payload case contains an email-shaped string in a separate <code>note</code> column. BugSeed replaced the configured sender column, but the unconfigured note survived. The new local review file flagged one email-shaped value in <code>note</code> and reported source-matching cells without copying the value into the review text. The JSON payload itself remained unchanged because replacing it removed the selected failure. This demonstrates why automatic substitutions are insufficient to declare an export safe.</p>
+<h2 id="limits-and-next-decisions">Limits and next decisions</h2>
+<ul>
+<li>This is five hand-authored cases, not the planned ten-case public benchmark or a user pilot. The earlier proposed eight-of-ten gate has <strong>not</strong> been evaluated.</li>
+<li>The first run could not handle <code>quoted_empty</code> because CSV parse/write erased the quote distinction. The current adapter retains raw records for untouched rows, so this case now passes. Rows changed by value replacement are still reserialized and must be checked by the failure oracle.</li>
+<li>Row-only reduction cannot simplify nested JSON. It can find the single row containing a nested trigger, then stops.</li>
+<li>Failure signatures can match changed causes. Case-specific witness checks are benchmark controls; they are not automatically generated for real users.</li>
+<li>Check counts measure executable predicate calls, not authoring effort. The biggest usability risk remains how long a developer takes to write a good reproducer and oracle.</li>
+<li>Comparison with Shrink Ray, dfshrink, and SQLreduce remains outstanding. The one-row comparator is only a transparent local baseline.</li>
+</ul>
+<p>The next technical choice is to fix format fidelity before adding more input types. The next evidence choice is to use publicly shareable upstream cases and compare the full handoff workflow with established reducers, including the time required to author the oracle and inspect the export.</p></article></div><div class="footer">Generated from local Markdown and JSON. Rebuild after source changes.</div></main></div></body></html>

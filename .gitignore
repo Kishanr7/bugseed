@@ -1,4 +1,5 @@
 __pycache__/
 *.py[cod]
 demo-export*/
+benchmarks/public/duckdb_sampling_21000/records.csv
 .pytest_cache/

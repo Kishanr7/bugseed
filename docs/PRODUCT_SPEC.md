@@ -1,6 +1,6 @@
 # BugSeed product and prototype specification
 
-**Status:** Local prototype and first five-case benchmark implemented on 10 November 2026. The project name is provisional. Product demand, privacy protection, and use on independent users' failures are unvalidated. Work described as planned below has not been completed by Kishan.
+**Status:** Local prototype, five fictional benchmark cases, and two public-issue-derived DuckDB reproductions implemented by 11 November 2026. The project name is provisional. Product demand, privacy protection, and use on independent users' failures are unvalidated. Work described as planned below has not been completed by Kishan.
 
 ## 1. Problem and desired result
 
@@ -12,7 +12,7 @@ This problem is visible in the historical [DuckDB issue 19366](https://github.co
 
 ## 2. What the current prototype does
 
-The first working slice has a command line interface, a versioned case manifest, isolated temporary candidate folders, CSV row reduction, declared identifier replacement, a bounded failure oracle, an audit report, a local review inventory, and a standalone replay script. It has no AI model. Its sample uses fictional data and Python's standard library. Seven integration tests cover reduction/replay, wrong failures and signatures, tampered replay, budget exhaustion, timeout handling, and review cues.
+The first working slice has a command line interface, a versioned case manifest, isolated temporary candidate folders, CSV row reduction, declared identifier replacement, a bounded failure oracle, an audit report, a local review inventory, and a standalone replay script. It has no AI model. Untouched CSV rows now keep their source quoting and line endings. An optional pinned requirements file travels with the export for manual installation. The documentation has a local static browser view.
 
 The user must write or provide a reproduction script that reports the selected failure as a distinctive nonzero exit and stderr marker. This up-front work is a critical usability cost to measure. The prototype does not discover which input or assertion matters.
 
@@ -63,7 +63,7 @@ The planned final solution is a **local reproduction workbench** with a plugin i
 
 The prototype has five components. `load_case` validates a manifest and reads CSVs. `observe` copies the reproducer and candidate fixtures to a fresh temporary folder, executes an argument array with a timeout, and classifies its exit. `run_case` performs chunk deletion and configured replacements under a total check budget. `review.py` inventories what remains. `replay.py` is copied into the export and independently checks the selected signature. The source fixtures are not edited.
 
-The manifest is version 1. Each `inputs` entry has a unique name, sibling CSV path and `format: csv`. The command is an argument array containing `{python}`, `{script}`, and a `{input:name}` token for each input. Other literal arguments are passed as written. `failure` has a nonzero `exit_code` and `stderr_regex`. `timeout_seconds` defaults to 5 and is capped at 120. `max_checks` defaults to 200 and is capped at 10,000. `replacements` is an optional list of named groups with `table.column` references. The [example case](../examples/join_fanout/case.json) is the executable contract.
+The manifest is version 1. Each `inputs` entry has a unique name, sibling CSV path and `format: csv`. The command is an argument array containing `{python}`, `{script}`, and a `{input:name}` token for each input. Other literal arguments are passed as written. `failure` has a nonzero `exit_code` and `stderr_regex`. `timeout_seconds` defaults to 5 and is capped at 120. `max_checks` defaults to 200 and is capped at 10,000. `replacements` is an optional list of named groups with `table.column` references. An optional `requirements` sibling file is copied into the export but never installed by BugSeed. The [example case](../examples/join_fanout/case.json) is the executable contract.
 
 Candidate outcomes are `selected_failure`, `pass`, `different_failure`, `timeout`, or `execution_error`. Only `selected_failure` can be retained. The report records initial and final row counts, number of checks, budget exhaustion, each replacement decision, and all candidate outcomes. `review.md` and `review.json` inventory exported files, file hashes, CSV column counts and exact source-value matches, simple value-shape cues, and line references in code and manifest. Neither report prints command stderr or row values, since those may contain private data. The exported fixture and script themselves still require direct inspection.
 
@@ -77,7 +77,7 @@ The fictional `join_fanout` case uses Python's SQLite to sum order amounts after
 
 The included 10-order, 6-profile fixture reduces to one order and two profiles. Replacing `amount_cents` with a text token removes the overcount and is rejected. Replacing customer identifiers preserves the equality relationship and selected failure. The recipient script checks the final folder without BugSeed. Run the commands in [README.md](../README.md) to inspect this behavior locally.
 
-Seven tests currently cover the happy path, wrong failure, wrong signature, tampered replay, budget exhaustion, timeout handling and review cues. The [first five-case benchmark](../benchmarks/BENCHMARK_2026-11-10.md) found four supported reductions and one CSV fidelity failure; its simple comparator reached the same row counts. These are assistant implementation tests and synthetic benchmark results, not evidence that Kishan has used the tool, that private data can be safely shared, or that external users want it.
+Ten tests currently cover the happy path, wrong failure, wrong signature, tampered replay, budget exhaustion, timeout handling, review cues, CSV quote/CRLF fidelity, and copied dependency pins. The [five-case benchmark](../benchmarks/BENCHMARK_2026-11-10.md) now passes all five after a quote-fidelity fix. The [public-case comparison](../benchmarks/PUBLIC_CASES.md) found one useful reduction and one scale-dependent case that hit its check budget; `dfshrink` reached the same row counts on three matching single-table cases. These are assistant implementation tests and benchmark results, not evidence that Kishan has used the tool, that private data can be safely shared, or that external users want it.
 
 ## 7. Roadmap and decision gates
 

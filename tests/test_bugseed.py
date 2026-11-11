@@ -9,7 +9,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from bugseed import CaseError, run_case  # noqa: E402
+from bugseed import CaseError, load_case, run_case, write_tables  # noqa: E402
 
 
 class BugSeedTests(unittest.TestCase):
@@ -106,6 +106,42 @@ class BugSeedTests(unittest.TestCase):
         self.assertTrue(any("credential_word" in item["cues"] for item in review["code_and_manifest_cues"]))
         self.assertNotIn("fictional_test_value", (out / "review.md").read_text())
         self.assertTrue((out / "report.json").is_file())
+
+    def test_csv_quote_form_survives_deletion(self):
+        source = ROOT / "benchmarks" / "cases" / "quoted_empty"
+        shutil.copytree(source, self.case_dir, dirs_exist_ok=True)
+        out = self.root / "export"
+        report = run_case(self.manifest, out)
+        self.assertEqual(report["output_rows"], {"values": 2})
+        raw = (out / "values.csv").read_text(encoding="utf-8")
+        self.assertIn('1,""\n', raw)
+        self.assertIn('2,\n', raw)
+        replay = subprocess.run([sys.executable, str(out / "replay.py")], cwd=out,
+                                capture_output=True, text=True, check=False)
+        self.assertEqual(replay.returncode, 0, replay.stderr)
+
+    def test_pinned_requirements_are_copied_for_review(self):
+        case = json.loads(self.manifest.read_text())
+        case["requirements"] = "requirements.txt"
+        self.manifest.write_text(json.dumps(case))
+        (self.case_dir / "requirements.txt").write_text("duckdb==1.5.1\n", encoding="utf-8")
+        out = self.root / "export"
+        run_case(self.manifest, out)
+        self.assertEqual((out / "requirements.txt").read_text(encoding="utf-8"), "duckdb==1.5.1\n")
+        review = json.loads((out / "review.json").read_text(encoding="utf-8"))
+        self.assertIn("requirements.txt", {item["path"] for item in review["files"]})
+
+    def test_unchanged_csv_keeps_crlf_and_multiline_quoting(self):
+        source = ROOT / "benchmarks" / "cases" / "quoted_empty"
+        shutil.copytree(source, self.case_dir, dirs_exist_ok=True)
+        original = b'id,value\r\n1,""\r\n2,\r\n3,"two\r\nlines"\r\n'
+        (self.case_dir / "values.csv").write_bytes(original)
+        case, tables = load_case(self.manifest)
+        self.assertEqual(len(tables["values"].rows), 3)
+        out = self.root / "roundtrip"
+        out.mkdir()
+        write_tables(out, case, tables)
+        self.assertEqual((out / "values.csv").read_bytes(), original)
 
 
 if __name__ == "__main__":

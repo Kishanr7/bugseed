@@ -35,6 +35,9 @@ def witness_check(name: str, output: Path) -> tuple[bool, str]:
     if name == "orphan_reference":
         items = rows("payments.csv")
         return len(items) == 1 and items[0]["amount"] == "300", "original orphan payment amount survives"
+    if name == "quoted_empty":
+        raw = (output / "values.csv").read_text(encoding="utf-8")
+        return raw.count(',""') == 1 and raw.count(',\n') == 1, "quoted and unquoted empty fields both survive"
     return False, "no witness rule"
 
 
@@ -51,6 +54,7 @@ def baseline(manifest: Path) -> dict:
         while index < len(tables[name].rows):
             candidate = clone(tables)
             candidate[name].rows.pop(index)
+            candidate[name].raw_rows.pop(index)
             checks += 1
             if observe(root, case, candidate) == "selected_failure":
                 tables = candidate
@@ -83,8 +87,11 @@ def run() -> dict:
             alternative_witness = None
             if name == "orphan_reference":
                 alternate = clone(tables)
-                alternate["payments"].rows = [row for row in alternate["payments"].rows if row["payment_ref"] == "p1"]
+                keep = [index for index, row in enumerate(alternate["payments"].rows) if row["payment_ref"] == "p1"]
+                alternate["payments"].rows = [alternate["payments"].rows[index] for index in keep]
+                alternate["payments"].raw_rows = [alternate["payments"].raw_rows[index] for index in keep]
                 alternate["accounts"].rows = []
+                alternate["accounts"].raw_rows = []
                 alternative_witness = observe(manifest.parent, case, alternate) == "selected_failure"
             comparator = baseline(manifest)
             started = time.perf_counter()

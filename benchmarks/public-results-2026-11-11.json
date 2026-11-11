@@ -1,0 +1,35 @@
+{
+  "python": "3.13.15",
+  "platform": "Windows-11-10.0.26200-SP0",
+  "case_origin": "Author-generated fixtures and wrappers adapted from the linked public upstream issue reports; not original reporter attachments or new bug discoveries.",
+  "results": [
+    {
+      "case": "duckdb_escape_22153",
+      "source": "https://github.com/duckdb/duckdb/issues/22153",
+      "duckdb_version": "1.5.1",
+      "raw_source_matches": true,
+      "source_rows": 4,
+      "output_rows": 1,
+      "checks": 6,
+      "budget_exhausted": false,
+      "seconds": 1.518,
+      "replay_passed": true,
+      "witness_passed": true,
+      "documented_workaround_control_passed": true
+    },
+    {
+      "case": "duckdb_sampling_21000",
+      "source": "https://github.com/duckdb/duckdb/issues/21000",
+      "duckdb_version": "1.4.4",
+      "raw_source_matches": true,
+      "source_rows": 20501,
+      "output_rows": 20501,
+      "checks": 50,
+      "budget_exhausted": true,
+      "seconds": 7.9,
+      "replay_passed": true,
+      "witness_passed": true,
+      "documented_workaround_control_passed": true
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "dfshrink_version": "0.1.2",
+  "polars_version": "2.1.0",
+  "python": "3.13.15",
+  "platform": "Windows-11-10.0.26200-SP0",
+  "comparison_scope": "Same one-table CSV rows and subprocess failure oracle; dfshrink receives a Polars frame and does not perform BugSeed's value replacement or export-review workflow. Timing and call counts are not equivalent end-to-end costs.",
+  "results": [
+    {
+      "case": "event_order",
+      "status": "selected_failure",
+      "source_rows": 8,
+      "output_rows": 2,
+      "calls_including_final_replay": 9,
+      "seconds": 0.525,
+      "minimality_proven": true,
+      "witness_passed": true,
+      "witness_rule": "same entity has update before creation"
+    },
+    {
+      "case": "decimal_pair",
+      "status": "selected_failure",
+      "source_rows": 6,
+      "output_rows": 2,
+      "calls_including_final_replay": 12,
+      "seconds": 0.477,
+      "minimality_proven": true,
+      "witness_passed": true,
+      "witness_rule": "original 0.1 and 0.2 pair survives"
+    },
+    {
+      "case": "json_payload",
+      "status": "selected_failure",
+      "source_rows": 5,
+      "output_rows": 1,
+      "calls_including_final_replay": 5,
+      "seconds": 0.167,
+      "minimality_proven": true,
+      "witness_passed": true,
+      "witness_rule": "nested null survives"
+    }
+  ]
+}

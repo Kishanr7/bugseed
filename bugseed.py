@@ -28,6 +28,8 @@ class Table:
     name: str
     columns: list[str]
     rows: list[dict[str, str]]
+    raw_header: str
+    raw_rows: list[str | None]
 
 
 def load_case(path: Path) -> tuple[dict, dict[str, Table]]:
@@ -38,6 +40,10 @@ def load_case(path: Path) -> tuple[dict, dict[str, Table]]:
     script = case.get("script")
     if not isinstance(script, str) or Path(script).name != script or not (root / script).is_file():
         raise CaseError("script must be an existing file beside case.json")
+    requirements = case.get("requirements")
+    if requirements is not None and (not isinstance(requirements, str) or Path(requirements).name != requirements
+                                     or not (root / requirements).is_file()):
+        raise CaseError("requirements must be an existing sibling file")
     command = case.get("command")
     if not isinstance(command, list) or not command or not all(isinstance(x, str) for x in command):
         raise CaseError("command must be a nonempty array of strings")
@@ -55,14 +61,32 @@ def load_case(path: Path) -> tuple[dict, dict[str, Table]]:
             raise CaseError("each input needs a unique name and existing sibling CSV path")
         if "{input:" + name + "}" not in command:
             raise CaseError(f"command omits input {name}")
-        with (root / filename).open(newline="", encoding="utf-8-sig") as handle:
-            reader = csv.DictReader(handle)
-            if not reader.fieldnames or len(set(reader.fieldnames)) != len(reader.fieldnames):
-                raise CaseError(f"invalid CSV header in {filename}")
-            rows = list(reader)
-            if any(None in row for row in rows):
-                raise CaseError(f"ragged CSV rows in {filename}")
-            tables[name] = Table(name, reader.fieldnames, rows)
+        raw = (root / filename).read_bytes().decode("utf-8")
+        physical_lines = raw.splitlines(keepends=True)
+        reader = csv.reader(physical_lines, strict=True)
+        try:
+            header = next(reader)
+        except (StopIteration, csv.Error) as error:
+            raise CaseError(f"invalid CSV header in {filename}") from error
+        if not header:
+            raise CaseError(f"invalid CSV header in {filename}")
+        header[0] = header[0].lstrip("\ufeff")
+        if not header or len(set(header)) != len(header):
+            raise CaseError(f"invalid CSV header in {filename}")
+        raw_header = "".join(physical_lines[:reader.line_num])
+        rows: list[dict[str, str]] = []
+        raw_rows: list[str | None] = []
+        previous_line = reader.line_num
+        try:
+            for values in reader:
+                if len(values) != len(header):
+                    raise CaseError(f"ragged CSV rows in {filename}")
+                rows.append(dict(zip(header, values)))
+                raw_rows.append("".join(physical_lines[previous_line:reader.line_num]))
+                previous_line = reader.line_num
+        except csv.Error as error:
+            raise CaseError(f"invalid CSV row in {filename}: {error}") from error
+        tables[name] = Table(name, header, rows, raw_header, raw_rows)
     expected_tokens = {"{python}", "{script}"} | {"{input:" + name + "}" for name in tables}
     if any(token.startswith("{") and token not in expected_tokens for token in command):
         raise CaseError("command has an unsupported placeholder")
@@ -96,7 +120,8 @@ def load_case(path: Path) -> tuple[dict, dict[str, Table]]:
 
 
 def clone(tables: dict[str, Table]) -> dict[str, Table]:
-    return {name: Table(name, table.columns[:], [row.copy() for row in table.rows])
+    return {name: Table(name, table.columns[:], [row.copy() for row in table.rows],
+                        table.raw_header, table.raw_rows[:])
             for name, table in tables.items()}
 
 
@@ -105,8 +130,12 @@ def write_tables(root: Path, case: dict, tables: dict[str, Table]) -> None:
         table = tables[entry["name"]]
         with (root / entry["path"]).open("w", newline="", encoding="utf-8") as handle:
             writer = csv.DictWriter(handle, fieldnames=table.columns)
-            writer.writeheader()
-            writer.writerows(table.rows)
+            handle.write(table.raw_header)
+            for row, original in zip(table.rows, table.raw_rows, strict=True):
+                if original is None:
+                    writer.writerow(row)
+                else:
+                    handle.write(original)
 
 
 def observe(root: Path, case: dict, tables: dict[str, Table]) -> str:
@@ -145,8 +174,11 @@ def apply_replacement(tables: dict[str, Table], group: dict) -> dict[str, Table]
             candidate = "_" + candidate
         mapping[value] = candidate
     for name, column in columns:
-        for row in result[name].rows:
-            row[column] = mapping.get(row[column], row[column])
+        for index, row in enumerate(result[name].rows):
+            changed = mapping.get(row[column], row[column])
+            if changed != row[column]:
+                row[column] = changed
+                result[name].raw_rows[index] = None
     return result
 
 
@@ -186,6 +218,7 @@ def run_case(manifest: Path, output: Path) -> dict:
                     break
                 candidate = clone(tables)
                 candidate[name].rows = rows[:start] + rows[start + chunk_size:]
+                candidate[name].raw_rows = tables[name].raw_rows[:start] + tables[name].raw_rows[start + chunk_size:]
                 if check(candidate, f"remove {name} rows {start}:{start + chunk_size}"):
                     tables = candidate
                     granularity = max(2, granularity - 1)
@@ -215,6 +248,8 @@ def run_case(manifest: Path, output: Path) -> dict:
         raise CaseError(f"final fresh replay failed: {final_result}")
     output.mkdir(parents=True)
     shutil.copy2(root / case["script"], output / case["script"])
+    if case.get("requirements"):
+        shutil.copy2(root / case["requirements"], output / case["requirements"])
     write_tables(output, case, tables)
     (output / "case.json").write_text(json.dumps(case, indent=2) + "\n", encoding="utf-8")
     shutil.copy2(Path(__file__).with_name("replay.py"), output / "replay.py")
@@ -226,11 +261,13 @@ def run_case(manifest: Path, output: Path) -> dict:
               "human_review_required": True, "review_file": "review.md",
               "review_required": "Inspect every exported fixture, script, and literal before sharing. A reproduced failure does not certify privacy or root cause."}
     (output / "report.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    dependency_note = (f"Install the pinned dependencies in `{case['requirements']}` in a separate environment before replay.\n"
+                       if case.get("requirements") else "Dependencies beyond Python are not bundled by this prototype.\n")
     (output / "README.md").write_text(
         "# BugSeed reproduction package\n\n"
         "Run `python replay.py` from this folder. It reruns the script and checks the selected failure.\n\n"
         "Open `review.md`, then inspect every file before sharing. The package may still contain private data or code.\n"
-        "Dependencies beyond Python are not bundled by this prototype.\n", encoding="utf-8")
+        + dependency_note, encoding="utf-8")
     write_review(inventory(case, tables, source_tables, output), output)
     return report
 

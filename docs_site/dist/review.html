@@ -1,0 +1,119 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sample export review · BugSeed</title><link rel="stylesheet" href="style.css"></head><body><div class="shell"><aside class="side"><div class="mark">BugSeed</div><small>Local project workspace</small><nav aria-label="Documents"><a href="index.html" class="">Dashboard</a><a href="overview.html" class="">Overview</a><a href="product.html" class="">Product specification</a><a href="synthetic.html" class="">First benchmark</a><a href="public.html" class="">Public cases and reducers</a><a href="review.html" class="active">Sample export review</a></nav><div class="privacy">Private local files<br>No hosting or account connection</div></aside><main class="main"><div class="top"><span>Project evidence and design</span><span>11 November 2026 · local copy</span></div><div class="content"><article class="doc"><p class="note">Fictional demo output. A real export needs direct inspection of every file.</p><h1 id="local-export-review">Local export review</h1>
+<p><strong>Human review required before sharing.</strong> This inventory is a navigation aid, not a privacy clearance. It contains file and column names, but no cell values.</p>
+<h2 id="files">Files</h2>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th style="text-align: right;">Bytes</th>
+<th>SHA-256</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>case.json</code></td>
+<td style="text-align: right;">1051</td>
+<td><code>c6dcbaf9e1b85f074663f2e9ca81fd8ca20463603a0851a3cb3d1cc86ebdb0ac</code></td>
+</tr>
+<tr>
+<td><code>orders.csv</code></td>
+<td style="text-align: right;">75</td>
+<td><code>5ea94a0264573768906e334d2971a1a1b7d86c382991d9947ca462f0be6a87a6</code></td>
+</tr>
+<tr>
+<td><code>profiles.csv</code></td>
+<td style="text-align: right;">143</td>
+<td><code>6f2957fb012ef9e725cb7524270b1f5791b71457a51b7b9d454dd995eef0aad9</code></td>
+</tr>
+<tr>
+<td><code>README.md</code></td>
+<td style="text-align: right;">306</td>
+<td><code>2d58f04450dc5781c52d2b4a883d293fdd0f2e948cb173bd26272f99babfab58</code></td>
+</tr>
+<tr>
+<td><code>replay.py</code></td>
+<td style="text-align: right;">1177</td>
+<td><code>278461ac3d820d52f613965b09b1d34bed08846d0585d9c57f55ffe9e8bae31f</code></td>
+</tr>
+<tr>
+<td><code>report.json</code></td>
+<td style="text-align: right;">4261</td>
+<td><code>cc4f479b501b1f8f53ed16bec6e1c65d80723b41ab8b812b583a07ca882ad7e6</code></td>
+</tr>
+<tr>
+<td><code>reproduce.py</code></td>
+<td style="text-align: right;">1492</td>
+<td><code>8acc00f13cc03a9036ce7a6e570005f59ee4269688a95a4e2f680dc3446adb04</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="csv-columns">CSV columns</h2>
+<p><code>Source matches</code> counts nonempty cells whose value still matches an original value in the same column. It is not a count of private data.</p>
+<table>
+<thead>
+<tr>
+<th>File / column</th>
+<th style="text-align: right;">Nonempty</th>
+<th style="text-align: right;">Distinct</th>
+<th style="text-align: right;">Source matches</th>
+<th>Cues</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>orders.csv</code> / <code>order_id</code></td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+<td>name</td>
+</tr>
+<tr>
+<td><code>orders.csv</code> / <code>customer_id</code></td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+<td>name</td>
+</tr>
+<tr>
+<td><code>orders.csv</code> / <code>amount_cents</code></td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+<td>none</td>
+</tr>
+<tr>
+<td><code>profiles.csv</code> / <code>profile_id</code></td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">0</td>
+<td>name</td>
+</tr>
+<tr>
+<td><code>profiles.csv</code> / <code>customer_id</code></td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+<td>name</td>
+</tr>
+<tr>
+<td><code>profiles.csv</code> / <code>contact</code></td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">0</td>
+<td>name</td>
+</tr>
+</tbody>
+</table>
+<h2 id="code-and-manifest-lines-to-inspect">Code and manifest lines to inspect</h2>
+<p>These cues do not show the matching text. Open the named file at the listed line.</p>
+<ul>
+<li>No simple cue matched. Inspect the files anyway.</li>
+</ul>
+<h2 id="before-sharing">Before sharing</h2>
+<ul>
+<li>[ ] Open every exported CSV and inspect all retained cells, headers, and row relationships.</li>
+<li>[ ] Open the reproduction script, case.json, replay.py, README.md, report.json, and this review inventory.</li>
+<li>[ ] Check filenames, command arguments, regexes, source paths, comments, literals, error text, and inferred business facts.</li>
+<li>[ ] Confirm permission to share the code and data. Run replay.py again after any manual edit.</li>
+</ul>
+<p>A successful replay establishes only the selected observable failure in the tested environment.</p></article></div><div class="footer">Generated from local Markdown and JSON. Rebuild after source changes.</div></main></div></body></html>

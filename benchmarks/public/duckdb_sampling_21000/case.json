@@ -1,0 +1,1 @@
+{"version":1,"script":"reproduce.py","requirements":"requirements.txt","command":["{python}","{script}","{input:records}"],"inputs":[{"name":"records","path":"records.csv","format":"csv"}],"failure":{"exit_code":1,"stderr_regex":"^BUGSEED:DUCKDB_CSV_SNIFFER$"},"timeout_seconds":10,"max_checks":50}

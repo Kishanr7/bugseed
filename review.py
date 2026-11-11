@@ -47,7 +47,10 @@ def inventory(case: dict, current: dict, source: dict, output: Path) -> dict:
                             "column_name_cue": bool(NAME_CUE.search(column)),
                             "value_cues": dict(sorted(counts.items()))})
     code = []
-    for filename in (case["script"], "case.json", "replay.py"):
+    text_files = [case["script"], "case.json", "replay.py"]
+    if case.get("requirements"):
+        text_files.append(case["requirements"])
+    for filename in text_files:
         for number, line in enumerate((output / filename).read_text(encoding="utf-8").splitlines(), 1):
             cues = [name for name, pattern in CODE_CUES.items() if pattern.search(line)]
             if cues:
