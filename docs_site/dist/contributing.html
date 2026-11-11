@@ -1,0 +1,32 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Contributing safely · BugSeed</title><link rel="stylesheet" href="style.css"></head><body><div class="shell"><aside class="side"><div class="mark">BugSeed</div><small>Local project workspace</small><nav aria-label="Documents"><a href="index.html" class="">Dashboard</a><a href="overview.html" class="">Overview</a><a href="contributing.html" class="active">Contributing safely</a><a href="security.html" class="">Security policy</a><a href="direction.html" class="">Where to invest</a><a href="market.html" class="">Who uses this?</a><a href="product.html" class="">Product specification</a><a href="pilot.html" class="">Private pilot guide</a><a href="synthetic.html" class="">First benchmark</a><a href="public.html" class="">Public cases and reducers</a><a href="differential.html" class="">Differential benchmark</a><a href="review.html" class="">Sample export review</a></nav><div class="privacy">Private local files<br>No hosting or account connection</div></aside><main class="main"><div class="top"><span>Project evidence and design</span><span>11 November 2026 · local copy</span></div><div class="content"><article class="doc"><h1 id="contributing-to-bugseed">Contributing to BugSeed</h1>
+<p>BugSeed is private while its usefulness and safety boundaries are being tested. Repository access does not authorize sharing its contents, publishing results, or uploading employer/customer data. Kishan controls any later public release.</p>
+<h2 id="before-opening-a-change">Before opening a change</h2>
+<ul>
+<li>Use fictional, openly licensed, or newly authored fixtures. Never commit production extracts, personal data, credentials, internal URLs, customer identifiers, proprietary transformations, or reporter attachments without explicit permission.</li>
+<li>Reproduction scripts execute as trusted local code. Review them before running. Temporary fixture folders are not a security sandbox.</li>
+<li>State the origin of every benchmark case and distinguish an adapted fixture from an upstream reporter's original attachment.</li>
+<li>A matching marker demonstrates an observed symptom, not root cause, privacy safety, or product demand.</li>
+</ul>
+<h2 id="local-setup">Local setup</h2>
+<p>Use Python 3.11 or newer in an isolated environment:</p>
+<pre><code class="language-text">python -m venv .venv
+.venv/Scripts/python -m pip install . -r docs_site/requirements.txt
+</code></pre>
+<p>On Linux or macOS, use <code>.venv/bin/python</code>. Run the required checks:</p>
+<pre><code class="language-text">python -m unittest discover -s tests -v
+python -m compileall -q bugseed.py bugseed_scaffold.py review.py replay.py tests examples experiments docs_site
+python docs_site/build.py
+python docs_site/check.py
+</code></pre>
+<p>The private GitHub workflow repeats these checks on Windows and Ubuntu. Spark experiments require separate pinned environments and are not part of routine CI.</p>
+<h2 id="change-expectations">Change expectations</h2>
+<ul>
+<li>Preserve existing source fixtures and never overwrite an output folder.</li>
+<li>Only a precisely selected failure may qualify. A timeout, launch failure, malformed result or different error must not be accepted as the target behavior.</li>
+<li>Keep a fresh-process final verification even when candidate evaluation uses an optimized adapter.</li>
+<li>Add a regression test for behavior changes and update measured documentation without turning one observation into a general performance claim.</li>
+<li>Rebuild <code>docs_site/dist</code> when a rendered Markdown source or navigation changes.</li>
+<li>Keep the pilot attempt log empty unless a real observed attempt followed the protocol. Do not invent or backfill user evidence.</li>
+</ul>
+<h2 id="pull-request-description">Pull-request description</h2>
+<p>Describe the user problem, the narrow change, verification commands, fixture provenance, trust/privacy implications, and remaining limitations. Screenshots are optional; never include sensitive source data. Do not claim Kishan completed assistant-authored implementation or benchmark work.</p></article></div><div class="footer">Generated from local Markdown and JSON. Rebuild after source changes.</div></main></div></body></html>

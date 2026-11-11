@@ -1,0 +1,46 @@
+name: Product bug
+description: Report incorrect BugSeed behavior using a fictional or openly shareable case.
+title: "[bug] "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Do not upload production data, personal information, credentials, internal URLs, proprietary code, or reporter attachments you cannot redistribute. Reproduction scripts are trusted code, not sandboxed.
+  - type: textarea
+    id: behavior
+    attributes:
+      label: Observed behavior
+      description: What happened, and what narrow behavior did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Safe minimal reproduction
+      description: Provide commands and a fictional/openly licensed fixture, or explain why no safe fixture can be attached.
+    validations:
+      required: true
+  - type: input
+    id: commit
+    attributes:
+      label: BugSeed commit
+      placeholder: 40-character commit SHA
+    validations:
+      required: true
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      options: [Windows, Linux, macOS, Other]
+    validations:
+      required: true
+  - type: checkboxes
+    id: safety
+    attributes:
+      label: Safety confirmation
+      options:
+        - label: I reviewed the text and attachments and they contain no secrets, personal/customer data, or proprietary material.
+          required: true
+        - label: I understand that a matching failure marker does not establish root cause or privacy safety.
+          required: true

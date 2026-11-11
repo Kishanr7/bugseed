@@ -65,4 +65,5 @@ The export contains `case.json`, the reduced inputs, the reproduction script, `r
 
 Open `docs_site/dist/index.html` in a browser, or run `python docs_site/open.py` to open it. This is a static local copy of the benchmark reports, product specification, README, and sample export review. It has no server, login, analytics, external scripts, or GitHub connection. Rebuild after editing Markdown with the pinned dependency and `python docs_site/build.py` as described in [docs_site/README.md](docs_site/README.md).
 
-The proposed project license is MIT in [LICENSE](LICENSE). The repository is local and has no GitHub remote. Keep it private until Kishan explicitly authorizes a push.
+The proposed project license is MIT in [LICENSE](LICENSE). The working repository is [Kishanr7/bugseed](https://github.com/Kishanr7/bugseed) with private visibility. Do not make it public, publish a release, add collaborators, or share pilot materials without Kishan's explicit instruction.
+Contribution rules and fixture-provenance requirements are in [CONTRIBUTING.md](CONTRIBUTING.md). Report vulnerabilities through the private route in [SECURITY.md](SECURITY.md), never through an issue containing sensitive data.

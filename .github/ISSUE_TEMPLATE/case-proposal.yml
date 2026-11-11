@@ -1,0 +1,46 @@
+name: Benchmark case proposal
+description: Propose a deterministic, permitted case without claiming product adoption.
+title: "[case] "
+labels: [benchmark]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Propose only cases you are allowed to share. An issue-derived fixture must name its upstream source and say whether it is newly authored, adapted, or the reporter's original attachment.
+  - type: input
+    id: source
+    attributes:
+      label: Public source or provenance
+      description: Link to the upstream issue/documentation, or state that the fixture is newly authored.
+    validations:
+      required: true
+  - type: dropdown
+    id: class
+    attributes:
+      label: Difference or failure class
+      options: [Rows or values, Schema, Duplicates, Null behavior, Join relationship, Selected engine error, Other]
+    validations:
+      required: true
+  - type: textarea
+    id: oracle
+    attributes:
+      label: Narrow oracle and repaired control
+      description: Define the exact selected outcome and a nearby input/version that must not qualify.
+    validations:
+      required: true
+  - type: textarea
+    id: dependencies
+    attributes:
+      label: Environment and dependency pins
+      description: List versions and deterministic local setup. Do not include credentials or private paths.
+    validations:
+      required: true
+  - type: checkboxes
+    id: permission
+    attributes:
+      label: Permission confirmation
+      options:
+        - label: I am allowed to share every proposed file under repository-compatible terms.
+          required: true
+        - label: This proposal is technical evidence, not a claim that I or my team adopted BugSeed.
+          required: true

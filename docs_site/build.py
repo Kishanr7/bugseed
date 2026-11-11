@@ -21,6 +21,8 @@ from bugseed import run_case  # noqa: E402
 DEST = Path(__file__).with_name("dist")
 PAGES = {
     ROOT / "README.md": ("overview.html", "Overview"),
+    ROOT / "CONTRIBUTING.md": ("contributing.html", "Contributing safely"),
+    ROOT / "SECURITY.md": ("security.html", "Security policy"),
     ROOT / "docs" / "PRODUCT_DIRECTION.md": ("direction.html", "Where to invest"),
     ROOT / "docs" / "MARKET_ASSESSMENT.md": ("market.html", "Who uses this?"),
     ROOT / "docs" / "PRODUCT_SPEC.md": ("product.html", "Product specification"),
