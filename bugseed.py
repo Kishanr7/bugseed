@@ -6,6 +6,7 @@ This runs the user-supplied reproduction script. Run only cases you trust.
 from __future__ import annotations
 
 import argparse
+from collections.abc import Callable
 from copy import deepcopy
 import csv
 import json
@@ -253,7 +254,13 @@ def without_json_key(tables: dict[str, Table], name: str, row_index: int,
     return candidate
 
 
-def run_case(manifest: Path, output: Path) -> dict:
+def run_case(manifest: Path, output: Path,
+             candidate_observer: Callable[[Path, dict, dict[str, Table]], str] | None = None) -> dict:
+    """Reduce a case; an internal observer hook may amortize candidate execution.
+
+    The final verification always uses the normal fresh-process observer so an
+    optimized candidate runner cannot silently define the exported result.
+    """
     case, tables = load_case(manifest)
     root = manifest.resolve().parent
     if output.exists():
@@ -268,7 +275,7 @@ def run_case(manifest: Path, output: Path) -> dict:
         nonlocal checks
         if checks >= budget - 1:
             raise CaseError("candidate budget reserved for final replay")
-        result = observe(root, case, candidate)
+        result = (candidate_observer or observe)(root, case, candidate)
         checks += 1
         history.append({"step": step, "result": result,
                         "rows": {name: len(table.rows) for name, table in candidate.items()}})
@@ -379,6 +386,7 @@ def run_case(manifest: Path, output: Path) -> dict:
               "budget_exhausted": stopped_for_budget, "replacements": replacements,
               "row_minimality_proven": row_minimality_proven,
               "json_key_minimality_proven": json_key_minimality_proven,
+              "candidate_execution": "custom_observer" if candidate_observer else "fresh_process",
               "history": history,
               "human_review_required": True, "review_file": "review.md",
               "review_required": "Inspect every exported fixture, script, and literal before sharing. A reproduced failure does not certify privacy or root cause."}

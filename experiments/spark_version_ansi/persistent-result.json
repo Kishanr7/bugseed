@@ -1,0 +1,20 @@
+{
+  "origin": "assistant-authored optimization experiment on the Spark ANSI fixture",
+  "spark_versions": [
+    "3.5.7",
+    "4.2.0"
+  ],
+  "checks": 7,
+  "output_rows": {
+    "records": 1
+  },
+  "reduction_seconds_including_fresh_final_replay": 30.962,
+  "fresh_process_baseline_seconds": 74.644,
+  "row_minimality_proven": true,
+  "fresh_final_replay_passed": true,
+  "limits": [
+    "One local observation per strategy; not a statistically controlled performance benchmark.",
+    "Session reuse is safe only for deterministic, side-effect-free adapters that reset per-candidate state.",
+    "The normal exported replay still launches fresh processes and remains authoritative."
+  ]
+}

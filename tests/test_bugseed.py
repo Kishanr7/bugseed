@@ -9,7 +9,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from bugseed import CaseError, load_case, run_case, write_tables  # noqa: E402
+from bugseed import CaseError, load_case, observe, run_case, write_tables  # noqa: E402
 from examples.differential.differential import ComparisonError, compare, decode_result  # noqa: E402
 from experiments.spark_version_ansi.compare_versions import classify  # noqa: E402
 
@@ -345,6 +345,18 @@ class BugSeedTests(unittest.TestCase):
             1, "BUGSEED:VERSION_OUTCOME_DIFFERENCE:success-to-CAST_INVALID_INPUT"))
         self.assertEqual(classify(success, success), (0, None))
         self.assertEqual(classify(success, other_error), (2, "BUGSEED:UNSELECTED_VERSION_DIFFERENCE"))
+
+    def test_custom_candidate_observer_does_not_replace_fresh_final_replay(self):
+        calls = []
+
+        def candidate_observer(root, case, tables):
+            calls.append({name: len(table.rows) for name, table in tables.items()})
+            return observe(root, case, tables)
+
+        report = run_case(self.manifest, self.root / "export", candidate_observer=candidate_observer)
+        self.assertEqual(report["candidate_execution"], "custom_observer")
+        self.assertEqual(len(calls), report["checks"] - 1)
+        self.assertEqual(report["final_result"], "selected_failure")
 
 
 if __name__ == "__main__":

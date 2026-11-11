@@ -30,12 +30,18 @@ This expands the supported comparison model in one narrow but important way: an 
 
 The runtime is worse than the same-version proof because each candidate starts two Spark processes. A direct custom regression test still needs the same two-version launch and comparison harness; BugSeed adds record search, minimality evidence, reviewed export and standalone replay. No timed independent-author comparison exists, so there is no claim that this is faster than writing a custom test. A practical adapter should next evaluate long-lived per-version workers or batched candidates before adding more Spark features.
 
+### Startup-amortization experiment
+
+A follow-up [persistent-worker experiment](../experiments/spark_version_ansi/persistent-result.json) kept one Spark 3.5.7 session and one Spark 4.2.0 session alive for candidate checks, then deliberately used the ordinary fresh-process oracle for the final authoritative verification. It found the same one-row witness with the same seven checks and completed in **30.962 seconds**, including that fresh final replay, versus the earlier 74.644-second fresh-process observation.
+
+This is one observation per strategy on one tiny local case, not a statistically controlled speed benchmark. Session reuse can leak caches, temporary views, configuration, nondeterministic state or side effects between candidates. BugSeed therefore exposes only an internal callable observer hook; the normal CLI and exported replay still use fresh processes. A mature adapter may use this path only when it defines and tests a per-candidate reset contract. The report records `candidate_execution` so optimized runs remain distinguishable from standard fresh-process runs.
+
 ## What remains unproven
 
 - Authoring still requires two scripts that accept local fixture paths and emit the result envelope. We have not measured whether that is faster than a developer's normal diff/test workflow.
 - The generic marker distinguishes schema differences from row differences but not every causal subtype of row difference. A retained candidate can still change the underlying cause while preserving the category. Case-specific witness review remains necessary.
 - Only two small PySpark cases have been run: one same-version function comparison and one documented default change. Nondeterminism, timestamps, decimal precision, array/map types, distributed run cost and other upgrades remain untested; dbt, production Glue and warehouses are unsupported.
 - No independent engineer has created a case. No team has used the tool twice. The three cases are not three independent users or three upstream bugs.
-- There is no equality tolerance option, schema migration policy, provenance-aware candidate selection or CI integration. These should follow evidence, not a broad feature checklist.
+- There is no equality tolerance option, schema migration policy, provenance-aware candidate selection or CI integration. Persistent candidate execution has only one narrow proof and no general reset protocol. These should follow evidence, not a broad feature checklist.
 
-The next technical work should reduce cross-version startup cost and measure full authoring/replay effort against a simple custom test with independent authors. Keep the repository private until Kishan authorizes publication.
+The next technical work should validate session reset behavior on another deterministic adapter and measure full authoring/replay effort against a simple custom test with independent authors. Keep the repository private until Kishan authorizes publication.
