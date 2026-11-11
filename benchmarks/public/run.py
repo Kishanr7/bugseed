@@ -62,6 +62,7 @@ def run() -> dict:
                     "source_rows": report["source_rows"]["records"],
                     "output_rows": report["output_rows"]["records"],
                     "checks": report["checks"], "budget_exhausted": report["budget_exhausted"],
+                    "row_minimality_proven": report["row_minimality_proven"],
                     "seconds": round(time.perf_counter() - started, 3),
                     "replay_passed": replay.returncode == 0,
                     "witness_passed": witness,

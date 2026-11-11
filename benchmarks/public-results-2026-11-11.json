@@ -10,9 +10,10 @@
       "raw_source_matches": true,
       "source_rows": 4,
       "output_rows": 1,
-      "checks": 6,
+      "checks": 7,
       "budget_exhausted": false,
-      "seconds": 1.518,
+      "row_minimality_proven": true,
+      "seconds": 1.546,
       "replay_passed": true,
       "witness_passed": true,
       "documented_workaround_control_passed": true
@@ -26,7 +27,8 @@
       "output_rows": 20501,
       "checks": 50,
       "budget_exhausted": true,
-      "seconds": 7.9,
+      "row_minimality_proven": false,
+      "seconds": 9.818,
       "replay_passed": true,
       "witness_passed": true,
       "documented_workaround_control_passed": true

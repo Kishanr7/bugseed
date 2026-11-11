@@ -1,0 +1,109 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Who uses this? · BugSeed</title><link rel="stylesheet" href="style.css"></head><body><div class="shell"><aside class="side"><div class="mark">BugSeed</div><small>Local project workspace</small><nav aria-label="Documents"><a href="index.html" class="">Dashboard</a><a href="overview.html" class="">Overview</a><a href="market.html" class="active">Who uses this?</a><a href="product.html" class="">Product specification</a><a href="synthetic.html" class="">First benchmark</a><a href="public.html" class="">Public cases and reducers</a><a href="review.html" class="">Sample export review</a></nav><div class="privacy">Private local files<br>No hosting or account connection</div></aside><main class="main"><div class="top"><span>Project evidence and design</span><span>11 November 2026 · local copy</span></div><div class="content"><article class="doc"><h1 id="bugseed-demand-repeat-use-and-the-decision-to-build">BugSeed: demand, repeat use, and the decision to build</h1>
+<p><strong>Assessment date:</strong> 11 November 2026. <strong>Evidence level:</strong> Problem evidence and local technical tests; no independent users, retention data, or revenue. This is an assessment of a private prototype, not a measured probability of commercial success.</p>
+<h2 id="the-honest-answer">The honest answer</h2>
+<p>BugSeed is unlikely to be a daily app for an individual. Most engineers do not minimize a failing data fixture every day. The likely repeat unit is a <strong>team</strong> that investigates data incidents, files upstream engine issues, supports customer integrations, or maintains data libraries. A useful outcome could be a recurring developer tool used during incidents and in CI, rather than a consumer habit or a viral one-time demo.</p>
+<p>There is demonstrable friction: in <a href="https://github.com/duckdb/duckdb/issues/19366">DuckDB issue 19366</a>, a reporter initially could not share a confidential Parquet file and a maintainer could not proceed without a reproducer; the reporter later produced a small fictional example. <a href="https://github.com/pola-rs/polars/issues/18739">Polars issue 18739</a> records a reporter unable to share the Parquet input and unable to synthesize a reproducer. In <a href="https://github.com/pandas-dev/pandas/issues/25571">pandas issue 25571</a>, a maintainer asked for a minimal case while the reporter could not share large data. These examples establish a real workflow problem. They do <strong>not</strong> show its frequency in the market, willingness to install BugSeed, or that the current CSV-only tool would solve those particular cases.</p>
+<p>Our prototype has five successful fictional cases, two issue-derived DuckDB cases that replay (one shrinks materially), and no external pilots. No credible numerical “success ratio” follows from that. The ratio to measure next is <strong>useful handoffs per attempted real case</strong>, followed by <strong>repeat team use</strong>.</p>
+<h2 id="who-would-use-it-where-and-how-often">Who would use it, where, and how often?</h2>
+<table>
+<thead>
+<tr>
+<th>User</th>
+<th>Trigger in their work</th>
+<th>What they would do with BugSeed</th>
+<th>Likely frequency</th>
+<th>Current fit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Data platform or analytics engineer</td>
+<td>A CSV/SQL/Python pipeline fails only on a production-like input</td>
+<td>Run a trusted reproducer locally, reduce rows, inspect values, attach a runnable package to a ticket</td>
+<td>Episodic per person; potentially weekly across a busy team</td>
+<td>Best fit when a deterministic CSV fixture can be created</td>
+</tr>
+<tr>
+<td>Maintainer of a data library or engine</td>
+<td>Incoming report has a giant or unavailable dataset</td>
+<td>Ask reporter for a replay package; use it as a regression test</td>
+<td>Recurring across maintainer queue</td>
+<td>Recipient replay is useful; author setup is still demanding</td>
+</tr>
+<tr>
+<td>Consultant or integration engineer</td>
+<td>A client's private records expose a vendor bug</td>
+<td>Create a small permitted case for support or internal escalation</td>
+<td>Episodic, tied to projects</td>
+<td>Review workflow matters; current substitutions are not privacy protection</td>
+</tr>
+<tr>
+<td>CI owner</td>
+<td>A deterministic data test fails on a captured fixture</td>
+<td>Save a minimized artifact for triage</td>
+<td>Could be frequent on an active test suite</td>
+<td>Requires integration and a stronger oracle; not implemented</td>
+</tr>
+<tr>
+<td>General consumer</td>
+<td>Ordinary daily tasks</td>
+<td>No clear job for this tool</td>
+<td>Essentially none</td>
+<td>Not a consumer product</td>
+</tr>
+</tbody>
+</table>
+<p>The most specific initial customer is a Python data engineer who can already reproduce a CSV-backed failure and needs a smaller, inspectable handoff. The current tool asks that person to write a script and a distinctive failure marker. If that takes longer than manual reduction, they will leave. This setup cost is the main product risk.</p>
+<h2 id="competition-and-the-reason-to-exist">Competition and the reason to exist</h2>
+<p><a href="https://github.com/DRMacIver/shrinkray">Shrink Ray</a> is a capable multi-format reducer with generic and format-aware passes, including JSON and optional local-model suggestions. <a href="https://pypi.org/project/dfshrink/">dfshrink</a> handles Polars DataFrames and explicitly reports single-row minimality. <a href="https://github.com/credativ/sqlreduce">SQLreduce</a> focuses on reducing SQL queries. BugSeed's reduction algorithm is not novel. Our isolated <code>dfshrink</code> comparison reached the same row counts on three matching single-table fictional cases; that is not a competitive win.</p>
+<p>The plausible differentiator is the <em>handoff</em>: multiple CSV inputs, a selected-failure check, equality-preserving value proposals, a standalone replay folder, and an explicit inventory of information left inside the export. This is a hypothesis. A real user may prefer a mature reducer plus a few shell commands. If tests show that, contributing handoff features upstream may be a better open-source outcome than maintaining a separate product.</p>
+<h2 id="a-scope-that-could-grow">A scope that could grow</h2>
+<ol>
+<li><strong>Private v1:</strong> dependable CSV cases, explicit oracle, cross-table row checks, review inventory, replay package, documentation and known limitations. It solves one narrow handoff.</li>
+<li><strong>Next format, only if requested in pilots:</strong> JSON/JSONL or Parquet with representation-preserving reduction. The public reports above suggest these formats matter, but picking one without users would be speculation.</li>
+<li><strong>Workflow integration:</strong> a GitHub issue attachment recipe, CI artifact action, or local editor command. Measure whether these shorten time from failure to useful report.</li>
+<li><strong>Optional agent assistance:</strong> propose a witness script or transformations locally, then run every proposal against the selected oracle. An agent must not silently send private fixtures to a service or certify that output is safe.</li>
+<li><strong>Team feedback loop:</strong> turn accepted repro packages into permanent regression tests and link them to fixed-version controls. This is the strongest route to repeat use.</li>
+</ol>
+<p>Expansion is plausible as a developer workflow; it is not a reason to build all formats and integrations now. The next capability should follow the failures users actually bring.</p>
+<h2 id="validation-gates-before-calling-it-successful">Validation gates before calling it successful</h2>
+<p>These are proposed decision thresholds, not predictions or completed user work.</p>
+<table>
+<thead>
+<tr>
+<th>Gate</th>
+<th>How to measure</th>
+<th>Continue if</th>
+<th>Rethink if</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Time to first useful export</td>
+<td>Three independent engineers attempt their own permitted cases; record setup time and blockers</td>
+<td>At least two produce a replay package without our hands-on help</td>
+<td>The oracle/manifest burden exceeds manual work</td>
+</tr>
+<tr>
+<td>Technical reach</td>
+<td>Ten independently sourced, deterministic data cases with an applicable input format; record all failures</td>
+<td>At least eight preserve the selected failure; report how many materially shrink</td>
+<td>Success depends on authored toy fixtures or only narrow error messages</td>
+</tr>
+<tr>
+<td>Handoff quality</td>
+<td>Recipient runs exported case in a fresh environment, then reviews it</td>
+<td>Recipients can reproduce and identify required setup; no unsafe sharing occurs</td>
+<td>Missing dependency/context or residual data makes packages unusable</td>
+</tr>
+<tr>
+<td>Repeat use</td>
+<td>Follow three pilot teams for several weeks after first successful case</td>
+<td>At least two choose it again on a separate incident or CI failure</td>
+<td>Users try it once for novelty and revert to existing tools</td>
+</tr>
+</tbody>
+</table>
+<p>The current benchmarks do <strong>not</strong> satisfy these gates. One issue-derived case stayed at 20,501 rows after a 50-check budget, illustrating a scale-dependent limitation. The second report was closed as intended sampling behavior, so a replay is not proof of an engine bug.</p>
+<h2 id="decision-now">Decision now</h2>
+<p>Finish a credible, private CSV handoff v1 and invite evaluation only when Kishan decides the repository may leave this workspace. Do not invest in a broad AI agent, hosted service, or consumer app on the current evidence. If repeat use fails after real pilots, stop expanding BugSeed and either contribute the useful handoff pieces to an established reducer or choose a product with a more frequent job.</p></article></div><div class="footer">Generated from local Markdown and JSON. Rebuild after source changes.</div></main></div></body></html>

@@ -6,13 +6,13 @@ Run `python benchmarks/run.py` from the repository root. The committed [machine-
 
 | Case | What it probes | Source rows → BugSeed rows | BugSeed checks / one-row checks | Result |
 | --- | --- | ---: | ---: | --- |
-| `event_order` | Update appears before creation of the same entity | 8 → 2 | 8 / 10 | Replayed; witness check passed |
-| `decimal_pair` | Binary-float total differs for 0.1 + 0.2 | 6 → 2 | 11 / 8 | Replayed; amount replacement rejected; witness passed |
-| `json_payload` | Nested null inside a JSON string field | 5 → 1 | 8 / 7 | Replayed; payload replacement rejected; witness passed |
-| `orphan_reference` | Payment references an absent account | 8 → 1 | 10 / 10 | Replayed; original orphan witness passed |
-| `quoted_empty` | Bare empty field differs from quoted empty field | 3 → 2 | 6 / 5 | Replayed after raw CSV record preservation; witness check passed |
+| `event_order` | Update appears before creation of the same entity | 8 → 2 | 10 / 10 | Replayed; witness check passed |
+| `decimal_pair` | Binary-float total differs for 0.1 + 0.2 | 6 → 2 | 13 / 8 | Replayed; amount replacement rejected; witness passed |
+| `json_payload` | Nested null inside a JSON string field | 5 → 1 | 9 / 7 | Replayed; payload replacement rejected; witness passed |
+| `orphan_reference` | Payment references an absent account | 8 → 1 | 11 / 10 | Replayed; original orphan witness passed |
+| `quoted_empty` | Bare empty field differs from quoted empty field | 3 → 2 | 8 / 5 | Replayed after raw CSV record preservation; witness check passed |
 
-Every raw source fixture produced its declared marker. All five exported packages passed their standalone replay and a second case-specific check of the intended witness. The one-row baseline reached the same row count in every case. BugSeed reduced check count in one case, tied in one, and used more in three. These five cases do not establish superior reduction quality or speed.
+Every raw source fixture produced its declared marker. All five exported packages passed their standalone replay and a second case-specific check of the intended witness. The one-row baseline reached the same row count in every case. A final cross-table deletion pass now verified that no single remaining row can be removed while preserving the selected signature; it does not prove global minimality or causal identity. BugSeed tied the baseline's check count in one case and used more in four. These five cases do not establish superior reduction quality or speed.
 
 The orphan marker is deliberately broad. A separate control with a *different* payment made orphaned also matches the marker. The actual BugSeed export retained the original orphan payment, but the control demonstrates that an exit code and regex alone can accept a changed causal witness. A real case should use a tighter oracle or additional controls, then inspect the export.
 
@@ -25,6 +25,6 @@ The JSON payload case contains an email-shaped string in a separate `note` colum
 - Row-only reduction cannot simplify nested JSON. It can find the single row containing a nested trigger, then stops.
 - Failure signatures can match changed causes. Case-specific witness checks are benchmark controls; they are not automatically generated for real users.
 - Check counts measure executable predicate calls, not authoring effort. The biggest usability risk remains how long a developer takes to write a good reproducer and oracle.
-- Comparison with Shrink Ray, dfshrink, and SQLreduce remains outstanding. The one-row comparator is only a transparent local baseline.
+- A separate comparison with `dfshrink` is documented in [PUBLIC_CASES.md](PUBLIC_CASES.md). Shrink Ray did not start in the isolated Windows environment; no SQLreduce comparison was run. The one-row comparator here is only a transparent local baseline.
 
-The next technical choice is to fix format fidelity before adding more input types. The next evidence choice is to use publicly shareable upstream cases and compare the full handoff workflow with established reducers, including the time required to author the oracle and inspect the export.
+The next evidence choice is to use more publicly shareable upstream cases and compare the full handoff workflow with established reducers, including the time required to author the oracle and inspect the export.

@@ -25,7 +25,7 @@ class PageParser(HTMLParser):
 
 def main() -> None:
     pages = sorted(DIST.glob("*.html"))
-    assert len(pages) >= 6, "expected dashboard and five document pages"
+    assert len(pages) >= 7, "expected dashboard and six document pages"
     for page in pages:
         html = page.read_text(encoding="utf-8")
         parser = PageParser()
@@ -45,6 +45,7 @@ def main() -> None:
     dashboard = (DIST / "index.html").read_text(encoding="utf-8")
     assert "5 / 5" in dashboard and "1 / 2" in dashboard
     assert "Public cases and reducers" in dashboard
+    assert "Who uses this?" in dashboard
     print(f"Validated {len(pages)} local HTML pages and their links/resources")
 
 

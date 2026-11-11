@@ -143,6 +143,65 @@ class BugSeedTests(unittest.TestCase):
         write_tables(out, case, tables)
         self.assertEqual((out / "values.csv").read_bytes(), original)
 
+    def test_final_pass_revisits_earlier_table(self):
+        (self.case_dir / "a.csv").write_text("id\n1\n2\n", encoding="utf-8")
+        (self.case_dir / "b.csv").write_text("id\n1\n2\n", encoding="utf-8")
+        (self.case_dir / "reproduce.py").write_text(
+            "import csv,sys\n"
+            "a=list(csv.DictReader(open(sys.argv[1])))\n"
+            "b=list(csv.DictReader(open(sys.argv[2])))\n"
+            "if len(b)==1 or (len(b)>=2 and len(a)>=1):\n"
+            " print('BUGSEED:CROSS_TABLE',file=sys.stderr);sys.exit(1)\n",
+            encoding="utf-8",
+        )
+        self.manifest.write_text(json.dumps({
+            "version": 1, "script": "reproduce.py",
+            "command": ["{python}", "{script}", "{input:a}", "{input:b}"],
+            "inputs": [{"name": "a", "path": "a.csv", "format": "csv"},
+                       {"name": "b", "path": "b.csv", "format": "csv"}],
+            "failure": {"exit_code": 1, "stderr_regex": "BUGSEED:CROSS_TABLE"},
+        }))
+        report = run_case(self.manifest, self.root / "export")
+        self.assertEqual(report["output_rows"], {"a": 0, "b": 1})
+        self.assertTrue(report["row_minimality_proven"])
+        self.assertFalse(report["budget_exhausted"])
+
+    def test_budget_does_not_claim_row_minimality(self):
+        case = json.loads(self.manifest.read_text())
+        case["max_checks"] = 2
+        self.manifest.write_text(json.dumps(case))
+        report = run_case(self.manifest, self.root / "export")
+        self.assertFalse(report["row_minimality_proven"])
+
+    def test_manifest_rejects_export_file_collision(self):
+        case = json.loads(self.manifest.read_text())
+        case["script"] = "replay.py"
+        (self.case_dir / "replay.py").write_text("pass\n", encoding="utf-8")
+        self.manifest.write_text(json.dumps(case))
+        with self.assertRaises(CaseError):
+            load_case(self.manifest)
+
+    def test_manifest_rejects_duplicate_input_paths(self):
+        case = json.loads(self.manifest.read_text())
+        case["inputs"][1]["path"] = case["inputs"][0]["path"]
+        self.manifest.write_text(json.dumps(case))
+        with self.assertRaises(CaseError):
+            load_case(self.manifest)
+
+    def test_manifest_rejects_malformed_objects(self):
+        for bad in ([], {"version": 1, "script": "reproduce.py", "command": ["{python}", "{script}", "{input:orders}", "{input:profiles}"], "inputs": [None]},):
+            self.manifest.write_text(json.dumps(bad))
+            with self.assertRaises(CaseError):
+                load_case(self.manifest)
+
+    def test_manifest_rejects_unusable_check_budget(self):
+        case = json.loads(self.manifest.read_text())
+        for budget in (0, 1, 1.5, True):
+            case["max_checks"] = budget
+            self.manifest.write_text(json.dumps(case))
+            with self.assertRaisesRegex(CaseError, "max_checks"):
+                load_case(self.manifest)
+
 
 if __name__ == "__main__":
     unittest.main()

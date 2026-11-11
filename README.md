@@ -2,11 +2,13 @@
 
 BugSeed turns a data-dependent failure into a smaller, replayable example. This is a local Python prototype, not a published product. It accepts a reproduction script, CSV inputs, and a precise failure signature. It removes rows and tries declared value substitutions, rerunning the script after every change. The export is a normal folder that another developer can run without installing BugSeed.
 
-The motivating problem, planned user experience, feature map, architecture, risks, and release gates are in [docs/PRODUCT_SPEC.md](docs/PRODUCT_SPEC.md). The [fictional-case benchmark](benchmarks/BENCHMARK_2026-11-10.md) records five new cases and the quote-fidelity fix. The [public upstream benchmark](benchmarks/PUBLIC_CASES.md) records two pinned DuckDB runs and a `dfshrink` comparison. The earlier research and feasibility experiments are in `../outputs/idea-research-2026-11-09/`.
+The [market assessment](docs/MARKET_ASSESSMENT.md) explains likely users, repeat use, competitors, and validation gates. The motivating problem, planned user experience, feature map, architecture, risks, and release gates are in [docs/PRODUCT_SPEC.md](docs/PRODUCT_SPEC.md). The [fictional-case benchmark](benchmarks/BENCHMARK_2026-11-10.md) records five new cases and the quote-fidelity fix. The [public upstream benchmark](benchmarks/PUBLIC_CASES.md) records two pinned DuckDB runs and a `dfshrink` comparison. The earlier research and feasibility experiments are in `../outputs/idea-research-2026-11-09/`.
 
 ## Try the fictional demo
 
 Requires Python 3.11 or newer. No packages are required.
+
+For an isolated command-line install, run `python -m pip install .` in a virtual environment from this folder, then use `bugseed examples/join_fanout/case.json --out demo-export`. The installed command and the direct `python bugseed.py` route run the same code. The exported replay does not require BugSeed.
 
 From this folder:
 
@@ -50,7 +52,7 @@ The export contains `case.json`, the reduced CSV files, the reproduction script,
 - The user supplies the reproduction and selected failure marker. The tool does not infer root cause.
 - The runner uses temporary folders and timeouts, but it is not a security sandbox. A trusted reproduction script can still access the host.
 - The failure signature is exit code plus stderr regex. A matching signature can still represent a different underlying cause, so review the reduced case.
-- The row result is locally reduced within the check budget, not guaranteed globally minimal. If the budget runs out, the report says so.
+- The final pass revisits all tables and, when the budget permits, checks that deleting any single remaining row loses the selected failure. `row_minimality_proven` records this narrow property. It does not establish global minimality, causal identity, or privacy safety. If the budget runs out, the report says so.
 - The sample is fictional. This prototype has not been piloted on a user's private data or tested for adoption.
 - Untouched CSV rows retain their original quoting and line endings. Rows changed by replacement are reserialized and must pass the selected-failure check.
 

@@ -103,6 +103,7 @@ def run() -> dict:
                 review = json.loads((output / "review.json").read_text(encoding="utf-8"))
                 witness_passed, witness_rule = witness_check(name, output)
                 result = {"status": report["final_result"], "checks": report["checks"],
+                          "row_minimality_proven": report["row_minimality_proven"],
                           "seconds": round(time.perf_counter() - started, 3),
                           "output_rows": report["output_rows"], "replay_passed": replay.returncode == 0,
                           "witness_passed": witness_passed, "witness_rule": witness_rule,

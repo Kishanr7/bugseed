@@ -34,16 +34,22 @@ class Table:
 
 def load_case(path: Path) -> tuple[dict, dict[str, Table]]:
     case = json.loads(path.read_text(encoding="utf-8"))
-    if case.get("version") != 1:
+    if not isinstance(case, dict) or case.get("version") != 1:
         raise CaseError("case version must be 1")
     root = path.resolve().parent
+    reserved = {"case.json", "replay.py", "report.json", "review.md", "review.json", "README.md"}
+    occupied = set(reserved)
     script = case.get("script")
-    if not isinstance(script, str) or Path(script).name != script or not (root / script).is_file():
+    if (not isinstance(script, str) or Path(script).name != script or script in occupied
+            or not (root / script).is_file()):
         raise CaseError("script must be an existing file beside case.json")
+    occupied.add(script)
     requirements = case.get("requirements")
     if requirements is not None and (not isinstance(requirements, str) or Path(requirements).name != requirements
-                                     or not (root / requirements).is_file()):
+                                     or requirements in occupied or not (root / requirements).is_file()):
         raise CaseError("requirements must be an existing sibling file")
+    if requirements is not None:
+        occupied.add(requirements)
     command = case.get("command")
     if not isinstance(command, list) or not command or not all(isinstance(x, str) for x in command):
         raise CaseError("command must be a nonempty array of strings")
@@ -54,11 +60,14 @@ def load_case(path: Path) -> tuple[dict, dict[str, Table]]:
         raise CaseError("inputs must be a nonempty array")
     tables: dict[str, Table] = {}
     for entry in inputs:
+        if not isinstance(entry, dict):
+            raise CaseError("each input must be an object")
         name, filename = entry.get("name"), entry.get("path")
         if (not isinstance(name, str) or not re.fullmatch(r"[a-zA-Z][a-zA-Z0-9_]*", name)
                 or name in tables or entry.get("format") != "csv" or not isinstance(filename, str)
-                or Path(filename).name != filename or not (root / filename).is_file()):
+                or Path(filename).name != filename or filename in occupied or not (root / filename).is_file()):
             raise CaseError("each input needs a unique name and existing sibling CSV path")
+        occupied.add(filename)
         if "{input:" + name + "}" not in command:
             raise CaseError(f"command omits input {name}")
         raw = (root / filename).read_bytes().decode("utf-8")
@@ -91,7 +100,8 @@ def load_case(path: Path) -> tuple[dict, dict[str, Table]]:
     if any(token.startswith("{") and token not in expected_tokens for token in command):
         raise CaseError("command has an unsupported placeholder")
     failure = case.get("failure", {})
-    if not isinstance(failure.get("exit_code"), int) or failure["exit_code"] == 0:
+    if (not isinstance(failure, dict) or not isinstance(failure.get("exit_code"), int)
+            or isinstance(failure["exit_code"], bool) or failure["exit_code"] == 0):
         raise CaseError("failure.exit_code must be a nonzero integer")
     pattern = failure.get("stderr_regex")
     if not isinstance(pattern, str) or not pattern:
@@ -100,16 +110,24 @@ def load_case(path: Path) -> tuple[dict, dict[str, Table]]:
         re.compile(pattern)
     except re.error as error:
         raise CaseError(f"invalid failure regex: {error}") from error
-    for key, default, cap in (("timeout_seconds", 5, 120), ("max_checks", 200, 10000)):
-        value = case.get(key, default)
-        if not isinstance(value, (int, float)) or isinstance(value, bool) or value <= 0 or value > cap:
-            raise CaseError(f"{key} must be positive and at most {cap}")
-    for group in case.get("replacements", []):
-        if not isinstance(group.get("name"), str) or not re.fullmatch(r"[A-Za-z][A-Za-z0-9_]*", group["name"]):
+    timeout = case.get("timeout_seconds", 5)
+    if not isinstance(timeout, (int, float)) or isinstance(timeout, bool) or timeout <= 0 or timeout > 120:
+        raise CaseError("timeout_seconds must be positive and at most 120")
+    max_checks = case.get("max_checks", 200)
+    if not isinstance(max_checks, int) or isinstance(max_checks, bool) or not 2 <= max_checks <= 10000:
+        raise CaseError("max_checks must be an integer from 2 to 10000")
+    replacements = case.get("replacements", [])
+    if not isinstance(replacements, list):
+        raise CaseError("replacements must be an array")
+    for group in replacements:
+        if (not isinstance(group, dict) or not isinstance(group.get("name"), str)
+                or not re.fullmatch(r"[A-Za-z][A-Za-z0-9_]*", group["name"])):
             raise CaseError("replacement group needs an alphanumeric name")
         if not isinstance(group.get("columns"), list) or not group["columns"]:
             raise CaseError("replacement group needs columns")
         for ref in group["columns"]:
+            if not isinstance(ref, str):
+                raise CaseError("replacement columns must be strings")
             try:
                 table_name, column = ref.split(".", 1)
             except ValueError as error:
@@ -242,6 +260,29 @@ def run_case(manifest: Path, output: Path) -> dict:
         replacements.append({"group": group["name"], "accepted": accepted})
         if accepted:
             tables = candidate
+    # A later table reduction can make rows in an earlier table unnecessary.
+    # Repeat single-row deletion across every table until a full pass makes no
+    # progress. This proves only one-row irreducibility for the final fixture.
+    row_minimality_proven = False
+    while not stopped_for_budget:
+        removed = False
+        for name in tables:
+            for index in range(len(tables[name].rows)):
+                if checks >= budget - 1:
+                    stopped_for_budget = True
+                    break
+                candidate = clone(tables)
+                del candidate[name].rows[index]
+                del candidate[name].raw_rows[index]
+                if check(candidate, f"final remove {name} row {index}"):
+                    tables = candidate
+                    removed = True
+                    break
+            if stopped_for_budget or removed:
+                break
+        if not removed:
+            row_minimality_proven = not stopped_for_budget
+            break
     final_result = observe(root, case, tables)
     checks += 1
     if final_result != "selected_failure":
@@ -257,6 +298,7 @@ def run_case(manifest: Path, output: Path) -> dict:
               "output_rows": {name: len(table.rows) for name, table in tables.items()},
               "checks": checks, "final_result": final_result,
               "budget_exhausted": stopped_for_budget, "replacements": replacements,
+              "row_minimality_proven": row_minimality_proven,
               "history": history,
               "human_review_required": True, "review_file": "review.md",
               "review_required": "Inspect every exported fixture, script, and literal before sharing. A reproduced failure does not certify privacy or root cause."}

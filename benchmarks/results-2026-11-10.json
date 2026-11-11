@@ -11,8 +11,9 @@
       "raw_source_matches": true,
       "bugseed": {
         "status": "selected_failure",
-        "checks": 8,
-        "seconds": 0.328,
+        "checks": 10,
+        "row_minimality_proven": true,
+        "seconds": 0.422,
         "output_rows": {
           "events": 2
         },
@@ -33,7 +34,7 @@
       "one_row_baseline": {
         "status": "selected_failure",
         "checks": 10,
-        "seconds": 0.315,
+        "seconds": 0.342,
         "output_rows": {
           "events": 2
         }
@@ -48,8 +49,9 @@
       "raw_source_matches": true,
       "bugseed": {
         "status": "selected_failure",
-        "checks": 11,
-        "seconds": 0.468,
+        "checks": 13,
+        "row_minimality_proven": true,
+        "seconds": 0.637,
         "output_rows": {
           "amounts": 2
         },
@@ -74,7 +76,7 @@
       "one_row_baseline": {
         "status": "selected_failure",
         "checks": 8,
-        "seconds": 0.264,
+        "seconds": 0.339,
         "output_rows": {
           "amounts": 2
         }
@@ -89,8 +91,9 @@
       "raw_source_matches": true,
       "bugseed": {
         "status": "selected_failure",
-        "checks": 8,
-        "seconds": 0.362,
+        "checks": 9,
+        "row_minimality_proven": true,
+        "seconds": 0.48,
         "output_rows": {
           "messages": 1
         },
@@ -122,7 +125,7 @@
       "one_row_baseline": {
         "status": "selected_failure",
         "checks": 7,
-        "seconds": 0.235,
+        "seconds": 0.274,
         "output_rows": {
           "messages": 1
         }
@@ -138,8 +141,9 @@
       "raw_source_matches": true,
       "bugseed": {
         "status": "selected_failure",
-        "checks": 10,
-        "seconds": 0.44,
+        "checks": 11,
+        "row_minimality_proven": true,
+        "seconds": 0.497,
         "output_rows": {
           "payments": 1,
           "accounts": 0
@@ -165,7 +169,7 @@
       "one_row_baseline": {
         "status": "selected_failure",
         "checks": 10,
-        "seconds": 0.334,
+        "seconds": 0.365,
         "output_rows": {
           "payments": 1,
           "accounts": 0
@@ -181,8 +185,9 @@
       "raw_source_matches": true,
       "bugseed": {
         "status": "selected_failure",
-        "checks": 6,
-        "seconds": 0.212,
+        "checks": 8,
+        "row_minimality_proven": true,
+        "seconds": 0.27,
         "output_rows": {
           "values": 2
         },
@@ -198,7 +203,7 @@
       "one_row_baseline": {
         "status": "selected_failure",
         "checks": 5,
-        "seconds": 0.106,
+        "seconds": 0.119,
         "output_rows": {
           "values": 2
         }
