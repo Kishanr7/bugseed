@@ -110,6 +110,11 @@ class BugSeedTests(unittest.TestCase):
         self.assertNotIn("owner@example.invalid", (out / "review.md").read_text())
         self.assertTrue(any("credential_word" in item["cues"] for item in review["code_and_manifest_cues"]))
         self.assertNotIn("fictional_test_value", (out / "review.md").read_text())
+        review_html = (out / "review.html").read_text(encoding="utf-8")
+        self.assertIn("<!doctype html>", review_html)
+        self.assertIn('href="messages.csv"', review_html)
+        self.assertNotIn("owner@example.invalid", review_html)
+        self.assertNotIn("fictional_test_value", review_html)
         self.assertTrue((out / "report.json").is_file())
 
     def test_csv_quote_form_survives_deletion(self):
@@ -401,6 +406,7 @@ class BugSeedTests(unittest.TestCase):
                 report = run_case(starter / "case.json", export)
                 self.assertEqual(report["final_result"], "selected_failure")
                 self.assertTrue((export / "review.md").is_file())
+                self.assertTrue((export / "review.html").is_file())
                 replay = subprocess.run([sys.executable, str(export / "replay.py")],
                                         cwd=export, capture_output=True, text=True,
                                         check=False)
@@ -478,6 +484,34 @@ class BugSeedTests(unittest.TestCase):
         equal = check_case(starter / "case.json")
         self.assertFalse(equal["ready_to_reduce"])
         self.assertEqual(equal["baseline_result"], "pass")
+
+    def test_owner_review_trials_reduce_and_replay(self):
+        trials = ROOT / "usability" / "owner_trials"
+        expectations = {
+            "01_invoice_region_fanout": ({"invoices": 1, "regions": 2},
+                                          {"account": True, "invoice": True}),
+            "02_nested_json_routing": ({"events": 1}, {}),
+            "03_pending_refund": ({"payments": 1, "refunds": 1},
+                                   {"payment": True, "refund": True}),
+        }
+        for name, (rows, replacements) in expectations.items():
+            with self.subTest(name=name):
+                export = self.root / f"{name}-export"
+                report = run_case(trials / name / "case.json", export)
+                self.assertEqual(report["output_rows"], rows)
+                self.assertEqual(
+                    {item["group"]: item["accepted"] for item in report["replacements"]},
+                    replacements)
+                replay = subprocess.run([sys.executable, str(export / "replay.py")],
+                                        cwd=export, capture_output=True, text=True,
+                                        check=False)
+                self.assertEqual(replay.returncode, 0, replay.stderr)
+
+        nested_export = self.root / "02_nested_json_routing-export"
+        nested = json.loads((nested_export / "events.jsonl").read_text(encoding="utf-8"))
+        self.assertEqual(nested, {"event_type": "refund",
+                                  "metadata": {"route": "legacy"},
+                                  "payload": {"schema_version": 3}})
 
 
 if __name__ == "__main__":

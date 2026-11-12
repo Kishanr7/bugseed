@@ -42,7 +42,7 @@ def load_case(path: Path) -> tuple[dict, dict[str, Table]]:
     if not isinstance(case, dict) or case.get("version") != 1:
         raise CaseError("case version must be 1")
     root = path.resolve().parent
-    reserved = {"case.json", "replay.py", "report.json", "review.md", "review.json", "README.md"}
+    reserved = {"case.json", "replay.py", "report.json", "review.md", "review.html", "review.json", "README.md"}
     occupied = set(reserved)
     script = case.get("script")
     if (not isinstance(script, str) or Path(script).name != script or script in occupied
@@ -406,7 +406,7 @@ def run_case(manifest: Path, output: Path,
               "json_key_minimality_proven": json_key_minimality_proven,
               "candidate_execution": "custom_observer" if candidate_observer else "fresh_process",
               "history": history,
-              "human_review_required": True, "review_file": "review.md",
+              "human_review_required": True, "review_file": "review.html",
               "review_required": "Inspect every exported fixture, script, and literal before sharing. A reproduced failure does not certify privacy or root cause."}
     output.parent.mkdir(parents=True, exist_ok=True)
     staging = Path(tempfile.mkdtemp(prefix=f".{output.name}-building-", dir=output.parent))
@@ -425,7 +425,7 @@ def run_case(manifest: Path, output: Path,
         (staging / "README.md").write_text(
             "# BugSeed reproduction package\n\n"
             "Run `python replay.py` from this folder. It reruns the script and checks the selected failure.\n\n"
-            "Open `review.md`, then inspect every file before sharing. The package may still contain private data or code.\n"
+            "Open `review.html` (or the plain-text `review.md`), then inspect every file before sharing. The package may still contain private data or code.\n"
             + dependency_note, encoding="utf-8")
         write_review(inventory(case, tables, source_tables, staging), staging)
         staging.rename(output)
@@ -453,7 +453,7 @@ def main() -> int:
         for name, source_count in report["source_rows"].items():
             print(f"  {name}: {source_count} -> {report['output_rows'][name]} rows")
         print(f"Checks: {report['checks']} | Fresh final check: confirmed")
-        print(f"Review first: {args.out.resolve() / 'review.md'}")
+        print(f"Review first: {args.out.resolve() / 'review.html'}")
         print(f"Replay: python \"{args.out.resolve() / 'replay.py'}\"")
         print("Do not share until every exported file has been inspected.")
     return 0

@@ -17,7 +17,8 @@ bugseed my-first-case/case.json --out my-first-export
 The first command creates a safe fictional missing-value regression. The second
 should say `READY`; the third shows the row reduction and exact paths for review
 and replay. Run `python my-first-export/replay.py`, then open
-`my-first-export/review.md`. Try `--example duplicates` or `--example filter`
+`my-first-export/review.html` in a browser. The plain-text `review.md` and
+machine-readable `review.json` are also retained. Try `--example duplicates` or `--example filter`
 for other fictional cases; `filter` infers JSONL. Default output is written for
 people. Add `--json` to `bugseed-check` or `bugseed` for automation.
 
@@ -74,7 +75,11 @@ Run `python bugseed.py path/to/case.json --out path/to/new-export`. Inputs and t
 
 The replacement declaration groups columns that contain the same kind of identifier. A group uses one stable mapping across all its columns, preserving equality and joins. The prototype replaces nonempty strings with tokens such as `bugseed_customer_1` and accepts the result only if the selected failure still occurs. A failed replacement is recorded and the original values remain. This is **not** anonymization or a privacy guarantee.
 
-The export contains `case.json`, the reduced inputs, the reproduction script, `replay.py`, `report.json`, a short README, and a local `review.md` / `review.json` inventory. An optional `requirements.txt` pin is copied when named in the manifest; BugSeed never installs it automatically. The inventory lists files and hashes, CSV column and JSONL field-path counts, source-matching values, simple value-shape cues, and code/manifest line numbers with possible credential or path cues. It does **not** copy cell values into the review text. Review **every file** before sending it anywhere; cues can miss sensitive information. The exported script may contain secrets, and structural facts or remaining values may still be sensitive.
+The export contains `case.json`, the reduced inputs, the reproduction script, `replay.py`, `report.json`, a short README, and the same local inventory as formatted `review.html`, plain-text `review.md`, and machine-readable `review.json`. An optional `requirements.txt` pin is copied when named in the manifest; BugSeed never installs it automatically. The inventory lists files and hashes, CSV column and JSONL field-path counts, source-matching values, simple value-shape cues, and code/manifest line numbers with possible credential or path cues. It does **not** copy cell values into the review text. Review **every file** before sending it anywhere; cues can miss sensitive information. The exported script may contain secrets, and structural facts or remaining values may still be sensitive.
+
+Kishan's prepared fictional [owner review trial pack](usability/owner_trials/README.md)
+contains a two-input fanout, a nested JSON trigger and a cross-file pending-refund
+case. Its answer key is separate so the reduced witness can be judged first.
 
 ## Current limits
 

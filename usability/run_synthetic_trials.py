@@ -51,7 +51,7 @@ def exercise(root: Path, trial_id: str, phase: str, example: str) -> dict:
         "output_rows": report["output_rows"],
         "checks": report["checks"],
         "fresh_replay": replay.returncode == 0,
-        "review_created": (export_dir / "review.md").is_file(),
+        "review_created": (export_dir / "review.html").is_file(),
     }
 
 

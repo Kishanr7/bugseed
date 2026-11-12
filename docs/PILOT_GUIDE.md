@@ -36,7 +36,7 @@ Use a monotonic timer or ordinary stopwatch. Record minutes to one decimal place
 | Understand contract | Participant begins reading | Can explain the expected JSON envelope and selected difference | Notes only |
 | Author wrappers | Starts editing | Both scripts run independently and emit valid envelopes | Commands and exit codes |
 | Establish oracle | Starts comparator setup | Full fixture produces the intended BugSeed marker | Marker category, no private output values |
-| Reduce and review | Starts BugSeed | Export exists, `review.md` inspected, replay run | Report counts, replay exit |
+| Reduce and review | Starts BugSeed | Export exists, formatted `review.html` inspected, replay run | Report counts, replay exit |
 | Normal-method baseline | Starts participant's usual manual/custom-test approach on a second comparable case | Gets a shareable reproducer or stops | Tool used, minutes, outcome |
 
 Use a second comparable case for the normal-method baseline to reduce direct carry-over. Alternate which method goes first across participants when practical. With only three people this is directional evidence, not a controlled study.

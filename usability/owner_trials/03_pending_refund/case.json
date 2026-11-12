@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "script": "reproduce.py",
+  "command": ["{python}", "{script}", "{input:payments}", "{input:refunds}"],
+  "inputs": [
+    {"name": "payments", "path": "payments.csv", "format": "csv"},
+    {"name": "refunds", "path": "refunds.csv", "format": "csv"}
+  ],
+  "failure": {"exit_code": 1, "stderr_regex": "^BUGSEED:PENDING_REFUND_INCLUDED$"},
+  "timeout_seconds": 5,
+  "max_checks": 160,
+  "replacements": [
+    {"name": "payment", "columns": ["payments.payment_id", "refunds.payment_id"]},
+    {"name": "refund", "columns": ["refunds.refund_id"]}
+  ]
+}

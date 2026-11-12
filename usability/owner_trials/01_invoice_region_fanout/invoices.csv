@@ -1,0 +1,6 @@
+invoice_id,account_id,amount_cents,status
+inv-100,acct-a,1200,posted
+inv-101,acct-b,800,posted
+inv-102,acct-c,450,draft
+inv-103,acct-d,300,posted
+inv-104,acct-a,200,draft

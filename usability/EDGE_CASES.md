@@ -18,6 +18,7 @@ market evidence.
 | D8 | Markdown tables expanded the document beyond the mobile viewport | The browser hub validated structurally, but long comparison tables forced horizontal page overflow and made the report appear tiny | The renderer now wraps every Markdown and review table in a bounded horizontal scroller; validation fails on any unwrapped table and mobile screenshots are checked |
 | D9 | Verification rewrote committed evidence with elapsed seconds and a random temporary path | A no-change test run created noisy diffs, making the evidence hard to review and reproduce | Machine results now contain only deterministic outcomes/counts; repeating both runners produces byte-identical JSON |
 | D10 | The spaced-path assertion compared a temporary path alias with the canonical path printed by the CLI | Windows CI falsely reported a quoting failure even though check, reduce and replay all exited successfully | The assertion now resolves its expected case and replay paths exactly as the product does; Windows and Linux CI exercise it |
+| D11 | The primary review opened as raw Markdown on a normal Windows setup | A real owner saw headings, pipes and backticks instead of a readable review, obscuring the most important handoff step | Every export now includes a self-contained `review.html` with formatted responsive tables, checkboxes and relative links to exported files; Markdown and JSON remain available |
 
 ## Automated adversarial matrix
 

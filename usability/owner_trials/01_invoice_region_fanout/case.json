@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "script": "reproduce.py",
+  "command": ["{python}", "{script}", "{input:invoices}", "{input:regions}"],
+  "inputs": [
+    {"name": "invoices", "path": "invoices.csv", "format": "csv"},
+    {"name": "regions", "path": "account_regions.csv", "format": "csv"}
+  ],
+  "failure": {"exit_code": 1, "stderr_regex": "^BUGSEED:ACTIVE_REGION_FANOUT$"},
+  "timeout_seconds": 5,
+  "max_checks": 160,
+  "replacements": [
+    {"name": "account", "columns": ["invoices.account_id", "regions.account_id"]},
+    {"name": "invoice", "columns": ["invoices.invoice_id"]}
+  ]
+}

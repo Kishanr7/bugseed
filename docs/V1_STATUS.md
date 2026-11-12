@@ -9,7 +9,7 @@
 3. Replace the fictional fixture and edit the two transformation wrappers.
 4. Run the generated comparator, then `bugseed-check CASE_FOLDER/case.json` to validate the selected baseline once.
 5. Run `bugseed CASE_FOLDER/case.json --out NEW_EXPORT` to reduce records and supported JSON object keys.
-6. Inspect `review.md`, every exported file and dependency implication.
+6. Open the formatted `review.html`, then inspect every exported file and dependency implication. Plain-text `review.md` and machine-readable `review.json` remain available.
 7. Run `python replay.py` in the export and hand the ordinary folder to a permitted recipient.
 
 The recipient does not need BugSeed. The workflow remains local and has no product service, analytics, account, model call or hosted upload.
@@ -33,9 +33,9 @@ The recipient does not need BugSeed. The workflow remains local and has no produ
 
 ## Measured technical evidence
 
-- 37 integration tests pass locally; private Windows/Ubuntu CI must pass this revision before acceptance.
+- 38 integration tests pass locally; private Windows/Ubuntu CI must pass this revision before acceptance.
 - Three assistant-authored first-use and three different repeat-use workflows pass mechanically.
-- Fifteen adversarial workflow cases pass. Implementation, evidence, browser QA and cross-platform CI found ten defects in review generation, export atomicity/interruption, transform shape validation, timeout cleanup, path-safe guidance, responsive tables, deterministic result files and canonical Windows path verification; each is fixed and documented.
+- Fifteen adversarial workflow cases pass. Implementation, evidence, owner use, browser QA and cross-platform CI found eleven defects in review generation/presentation, export atomicity/interruption, transform shape validation, timeout cleanup, path-safe guidance, responsive tables, deterministic result files and canonical Windows path verification; each is fixed and documented.
 - Five fictional general cases replay their intended witness.
 - Three generic differential classes reduce and replay: null aggregate, join fanout and duplicate output.
 - Public-issue-derived DuckDB cases include two useful reductions and one scale-dependent case that exhausted its budget.

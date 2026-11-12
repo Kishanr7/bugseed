@@ -1,0 +1,5 @@
+payment_id,amount_cents,status
+pay-100,5000,captured
+pay-101,1200,captured
+pay-102,900,voided
+pay-103,2500,captured

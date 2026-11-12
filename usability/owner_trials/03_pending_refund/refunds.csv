@@ -1,0 +1,5 @@
+refund_id,payment_id,amount_cents,state
+ref-100,pay-100,1000,settled
+ref-101,pay-101,300,pending
+ref-102,pay-103,500,failed
+ref-103,pay-100,200,settled

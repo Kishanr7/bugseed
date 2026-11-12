@@ -23,7 +23,7 @@ different fictional case. Nothing is copied between them:
 | S03 | Filter behavior | inactive record retained versus removed | JSONL |
 
 Each path creates a ready example, checks the full baseline, reduces it,
-creates `review.md`, and runs the standalone replay. The command path is:
+creates formatted `review.html` plus Markdown/JSON alternatives, and runs the standalone replay. The command path is:
 
 ```text
 bugseed-new-differential --example null --out MY_CASE

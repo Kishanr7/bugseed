@@ -3,10 +3,12 @@
 from __future__ import annotations
 
 from collections import Counter
+from html import escape
 import hashlib
 import json
 from pathlib import Path
 import re
+from urllib.parse import quote
 
 
 CUES = {
@@ -43,7 +45,7 @@ def json_leaves(value: object, path: str = "$"):
 def inventory(case: dict, current: dict, source: dict, output: Path) -> dict:
     files = []
     for path in sorted(output.iterdir()):
-        if path.is_file() and path.name not in {"review.json", "review.md"}:
+        if path.is_file() and path.name not in {"review.json", "review.md", "review.html"}:
             payload = path.read_bytes()
             files.append({"path": path.name, "bytes": len(payload),
                           "sha256": hashlib.sha256(payload).hexdigest()})
@@ -141,3 +143,58 @@ def write_review(review: dict, output: Path) -> None:
     lines += [f"- [ ] {item}" for item in review["checklist"]]
     lines += ["", "A successful replay establishes only the selected observable failure in the tested environment.", ""]
     (output / "review.md").write_text("\n".join(lines), encoding="utf-8")
+
+    def file_link(path: str) -> str:
+        return f'<a href="{escape(quote(path), quote=True)}"><code>{escape(path)}</code></a>'
+
+    file_rows = "".join(
+        f"<tr><td>{file_link(item['path'])}</td><td>{item['bytes']}</td>"
+        f"<td><code>{escape(item['sha256'])}</code></td></tr>"
+        for item in review["files"]
+    )
+    column_rows = "".join(
+        "<tr>"
+        f"<td>{file_link(item['file'])} / <code>{escape(item['column'])}</code></td>"
+        f"<td>{item['nonempty_cells']}</td><td>{item['distinct_values']}</td>"
+        f"<td>{item['source_matching_cells']}</td>"
+        f"<td>{escape(', '.join((['name'] if item['column_name_cue'] else []) + [f'{name}:{count}' for name, count in item['value_cues'].items()]) or 'none')}</td>"
+        "</tr>"
+        for item in review["columns"]
+    )
+    json_rows = "".join(
+        "<tr>"
+        f"<td>{file_link(item['file'])} / <code>{escape(item['path'])}</code></td>"
+        f"<td>{item['values']}</td><td>{item['distinct_values']}</td>"
+        f"<td>{item['source_matching_values']}</td>"
+        f"<td>{escape(', '.join((['name'] if item['path_name_cue'] else []) + [f'{name}:{count}' for name, count in item['value_cues'].items()]) or 'none')}</td>"
+        "</tr>"
+        for item in review["json_paths"]
+    )
+    if review["code_and_manifest_cues"]:
+        code_items = "".join(
+            f"<li>{file_link(item['file'])}:<strong>{item['line']}</strong> — "
+            f"{escape(', '.join(item['cues']))}</li>"
+            for item in review["code_and_manifest_cues"]
+        )
+    else:
+        code_items = "<li>No simple cue matched. Inspect the files anyway.</li>"
+    checklist = "".join(
+        f'<li><label><input type="checkbox"> {escape(item)}</label></li>'
+        for item in review["checklist"]
+    )
+    html = f"""<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BugSeed local export review</title>
+<style>
+:root{{color-scheme:dark;font:16px/1.55 system-ui,-apple-system,Segoe UI,sans-serif;background:#0c1723;color:#edf4f6}}*{{box-sizing:border-box}}body{{margin:0}}main{{max-width:1100px;margin:auto;padding:42px 24px 80px}}h1,h2{{font-family:Georgia,serif}}h1{{font-size:clamp(2.2rem,6vw,4rem);margin:.2em 0}}h2{{margin-top:2.2em}}.eyebrow{{color:#a9e1ce;text-transform:uppercase;letter-spacing:.12em;font-weight:700;font-size:.78rem}}.warning{{border-left:4px solid #f2d690;background:#2d2a21;padding:16px 18px;border-radius:8px}}.table-wrap{{max-width:100%;overflow-x:auto}}table{{width:100%;min-width:680px;border-collapse:collapse}}th,td{{padding:11px 13px;text-align:left;vertical-align:top;border-bottom:1px solid #2d4757}}th{{color:#a9e1ce;background:#142536}}tr:nth-child(even) td{{background:#112230}}a{{color:#a9e1ce}}code{{font-family:Consolas,monospace;font-size:.86em;overflow-wrap:anywhere}}ul.checklist{{list-style:none;padding:0}}.checklist li{{background:#142536;border:1px solid #2d4757;border-radius:10px;margin:9px 0;padding:12px}}input{{margin-right:8px}}.muted{{color:#a9bfca}}@media(max-width:700px){{main{{padding:24px 16px 60px}}.table-wrap::before{{content:'Swipe table horizontally →';display:block;color:#a9bfca;font-size:.78rem;margin:8px 0}}}}
+</style></head><body><main>
+<div class="eyebrow">Local-only review</div><h1>Export review</h1>
+<p class="warning"><strong>Human review required before sharing.</strong> This inventory is a navigation aid, not a privacy clearance. It contains file and field names, but no cell values.</p>
+<h2>Files</h2><div class="table-wrap"><table><thead><tr><th>File</th><th>Bytes</th><th>SHA-256</th></tr></thead><tbody>{file_rows}</tbody></table></div>
+<h2>CSV columns</h2><p class="muted">Source matches count nonempty cells whose value still matches an original value in the same column. This is not a count of private data.</p><div class="table-wrap"><table><thead><tr><th>File / column</th><th>Nonempty</th><th>Distinct</th><th>Source matches</th><th>Cues</th></tr></thead><tbody>{column_rows}</tbody></table></div>
+<h2>JSONL paths</h2><p class="muted">Paths identify fields, including nested fields and arrays. Values and source matches are counts, not a privacy score.</p><div class="table-wrap"><table><thead><tr><th>File / path</th><th>Values</th><th>Distinct</th><th>Source matches</th><th>Cues</th></tr></thead><tbody>{json_rows}</tbody></table></div>
+<h2>Code and manifest lines to inspect</h2><p class="muted">These cues do not show the matching text. Open the linked file at the listed line.</p><ul>{code_items}</ul>
+<h2>Before sharing</h2><ul class="checklist">{checklist}</ul>
+<p class="warning">A successful replay establishes only the selected observable failure in the tested environment.</p>
+</main></body></html>"""
+    (output / "review.html").write_text(html, encoding="utf-8")

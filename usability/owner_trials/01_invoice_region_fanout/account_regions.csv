@@ -1,0 +1,7 @@
+account_id,region,active
+acct-a,west,true
+acct-a,central,true
+acct-b,north,true
+acct-c,south,true
+acct-d,east,true
+acct-z,test,false

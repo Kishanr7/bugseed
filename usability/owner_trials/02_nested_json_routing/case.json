@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "script": "reproduce.py",
+  "command": ["{python}", "{script}", "{input:events}"],
+  "inputs": [
+    {"name": "events", "path": "events.jsonl", "format": "jsonl"}
+  ],
+  "failure": {"exit_code": 1, "stderr_regex": "^BUGSEED:UNSUPPORTED_LEGACY_ROUTE$"},
+  "timeout_seconds": 5,
+  "max_checks": 160
+}

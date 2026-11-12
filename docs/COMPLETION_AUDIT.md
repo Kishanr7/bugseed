@@ -14,9 +14,9 @@ synthetic tests.
 | Assess competitive position | Primary project documentation plus the committed `dfshrink` 0.1.2 comparison cover Shrink Ray, dfshrink, Hypothesis, Recce, Spark/DataComPy/Spark Diff and SQLreduce | Complete; no reducer moat claimed |
 | Private usable v1 | Clean Python 3.11 installation exercised all three commands under paths with spaces; three ready examples and an empty authoring template exist | Implemented and locally accepted |
 | End-to-end workflow | [README](../README.md), [product specification](PRODUCT_SPEC.md), generated `START_HERE.md`, check/reduce output, reviewed export and standalone replay describe both author and recipient paths | Complete for documented CSV/JSONL scope |
-| Robust implementation | 37 integration tests, fifteen adversarial workflows, process-tree timeout/interruption cleanup, atomic export and strict wrapper shapes | Locally passing; current-head CI is an acceptance gate |
+| Robust implementation | 38 integration tests, fifteen adversarial workflows, process-tree timeout/interruption cleanup, atomic export and strict wrapper shapes | Locally passing; current-head CI is an acceptance gate |
 | Independent benchmarks | Five general fictional cases, three differential classes, three public-issue-derived DuckDB cases, `dfshrink` comparison, same/cross-version Spark proofs and unsuccessful scale case | Complete as technical evidence; not user evidence |
-| Readable local browser documentation | Static self-contained hub builds from Markdown/JSON, validates seventeen pages/resources and wraps every table; desktop and 390×844 mobile screenshots were inspected | Complete structurally and visually |
+| Readable local browser documentation | Static self-contained hub builds from Markdown/JSON, validates eighteen pages/resources and wraps every table; desktop and 390×844 mobile screenshots were inspected | Complete structurally and visually |
 | Strictly private delivery | GitHub reports `PRIVATE`; no release, package, Pages site or collaborator; `bugseed.rar` is untracked and absent from Git history | Complete and must remain invariant |
 
 ## Implemented user contract
@@ -34,8 +34,8 @@ permitted fixture and edits `transform()` in `before.py` and `after.py`.
 BugSeed refuses an equal starter, a different failure, a timeout, a malformed
 result or an output-shape mismatch.
 
-The export is published atomically only after `report.json`, `review.md`,
-`review.json`, replay and every declared file are written. The recipient does
+The export is published atomically only after `report.json`, formatted
+`review.html`, plain-text `review.md`, `review.json`, replay and every declared file are written. The recipient does
 not install BugSeed, but must install any named dependency, inspect every file
 and run replay. A successful replay proves only the selected observable
 failure; it is not privacy clearance or root-cause proof.

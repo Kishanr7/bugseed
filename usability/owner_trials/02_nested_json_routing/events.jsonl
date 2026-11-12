@@ -1,0 +1,4 @@
+{"record_id":"evt-100","event_type":"sale","metadata":{"route":"current","source":"web"},"payload":{"schema_version":3,"amount":1200},"received_at":"2026-10-01T10:00:00Z"}
+{"record_id":"evt-101","event_type":"refund","metadata":{"route":"current","source":"app"},"payload":{"schema_version":3,"amount":300},"received_at":"2026-10-01T10:01:00Z"}
+{"record_id":"evt-102","event_type":"refund","metadata":{"route":"legacy","source":"batch","retry_count":2},"payload":{"schema_version":3,"amount":500,"note":"fictional"},"received_at":"2026-10-01T10:02:00Z"}
+{"record_id":"evt-103","event_type":"refund","metadata":{"route":"legacy","source":"batch"},"payload":{"schema_version":2,"amount":700},"received_at":"2026-10-01T10:03:00Z"}
