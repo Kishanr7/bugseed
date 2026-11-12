@@ -1,6 +1,6 @@
 # Product direction and credit investment decision
 
-**11 November 2026 · private working decision.** This responds to Kishan's pasted combined assessment. The pasted text is a proposal to evaluate, not proof of demand or a requirement to publish. The linked “Tech Ideas That Could Break Out Beyond BugSeed.pdf” was named in that text but was not supplied here, so its contents were not treated as evidence. No external user has tried any candidate.
+**12 November 2026 · private working decision.** This responds to Kishan's pasted combined assessment and the later competitor refresh. The pasted text is a proposal to evaluate, not proof of demand or a requirement to publish. The linked “Tech Ideas That Could Break Out Beyond BugSeed.pdf” was named in that text but was not supplied here, so its contents were not treated as evidence. No external user has tried any candidate.
 
 ## Decision
 
@@ -14,7 +14,9 @@ The current private BugSeed remains useful for one-sided failures. A differentia
 
 - [BigSift's Spark research and code](https://github.com/UCLA-SEAL/BigSift) combines data provenance and delta debugging to find a small Spark input that reproduces an oracle failure. The minimization idea, including Spark application, is not new. A practical product must win on setup, reliability, supported workflows and shareable output.
 - [Hypothesis](https://hypothesis.readthedocs.io/en/latest/) generates and shrinks failing examples when developers express the input strategy and property. It is a strong alternative for new generated tests; the proposed workflow begins with a captured failing fixture across data transformations. We must compare author effort, not claim Hypothesis cannot do differential testing.
+- [`dfshrink` 0.1.2](https://pypi.org/project/dfshrink/) already turns Polars validator failures into minimal rows and regression-ready code/Markdown, exposes minimality, supports common validation libraries and documents CI use. BugSeed matched its row counts on three comparable fictional cases but did not win on reduction. BugSeed must prove value in multi-input process replay and reviewed recipient handoff, not market itself as the superior DataFrame shrinker.
 - [Spark's `assertDataFrameEqual`](https://spark.apache.org/docs/3.5.6/api/python/reference/api/pyspark.testing.assertDataFrameEqual.html), [DataComPy's Spark comparison](https://capitalone.github.io/datacompy/api/datacompy.html), and [Spark Diff](https://github.com/g-research/spark-extension/blob/master/DIFF.md) already detect differences. The incremental job would be turning a detected difference into a smaller, reproducible *input* and reviewed regression fixture. Some existing tools may be composable enough to eliminate the need for a new product.
+- [Recce](https://docs.reccehq.com/) already automates schema/data diffs, impact analysis and review in dbt pull requests with local and hosted paths. BugSeed's differential experiment is a local captured-fixture reducer, not a general data-review agent or warehouse PR platform.
 - [dbt unit tests](https://docs.getdbt.com/reference/resource-properties/unit-tests) need explicit inputs for model references and sources. A failed data test does not hand us the upstream records needed for a faithful unit test. Do not promise automatic dbt fixture generation until lineage and input extraction work.
 
 ## Ranked options
@@ -68,4 +70,4 @@ The generic local comparator and [three fictional differential classes](../bench
 4. Compare end-to-end authoring and handoff time against Spark's built-in testing tools, DataComPy and a simple Hypothesis test where applicable.
 5. The [private pilot protocol](PILOT_GUIDE.md) and empty de-identified result log are prepared. No participant has run it. External outreach, repository sharing, GitHub push or publication remains subject to Kishan's instruction.
 
-**Current recommendation:** Worth a bounded technical and usability investment. Not yet worth a broad Spark platform, paid infrastructure or an adoption claim. BackfillGuard and Spark Regression CI remain documented alternatives rather than active builds.
+**Current recommendation:** The technical investment has reached a pilotable private v1. Freeze broad feature work and test only the portable multi-input reviewed-handoff hypothesis. The refreshed competitor set makes a standalone reducer or general data-PR platform unattractive without independent pull. It is not worth paid infrastructure, a broad Spark platform, an AI agent or an adoption claim. BackfillGuard and Spark Regression CI remain documented alternatives rather than active builds.

@@ -15,6 +15,8 @@ market evidence.
 | D5 | Generated commands did not quote absolute paths | A case created under a folder containing spaces ran through APIs but failed when its guide was copied into a shell | Every generated case, export and replay path is now quoted; the spaced-path workflow checks both the guide and replay |
 | D6 | Human-readable check/reduce output still emitted unquoted follow-up commands | The guide was safe, but copying the command printed by an installed CLI could split a spaced path | `bugseed-check` and `bugseed` now quote their emitted commands; the spaced-path case executes both CLIs and checks their text |
 | D7 | Ctrl+C could bypass process-tree or export-staging cleanup | An interrupted run could leave a child transform or hidden partial staging directory behind | Candidate/replay communication now terminates the process tree on any interruption, and export staging catches `BaseException`; a simulated `KeyboardInterrupt` verifies no partial export |
+| D8 | Markdown tables expanded the document beyond the mobile viewport | The browser hub validated structurally, but long comparison tables forced horizontal page overflow and made the report appear tiny | The renderer now wraps every Markdown and review table in a bounded horizontal scroller; validation fails on any unwrapped table and mobile screenshots are checked |
+| D9 | Verification rewrote committed evidence with elapsed seconds and a random temporary path | A no-change test run created noisy diffs, making the evidence hard to review and reproduce | Machine results now contain only deterministic outcomes/counts; repeating both runners produces byte-identical JSON |
 
 ## Automated adversarial matrix
 

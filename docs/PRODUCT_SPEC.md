@@ -84,7 +84,7 @@ Thirty-seven tests currently cover the happy path, readable and JSON check/reduc
 | Stage | Work | Exit gate |
 | --- | --- | --- |
 | 0. Current prototype | Local CSV/JSONL reducer, explicit oracle, verified replacements, reviewed export | Demo and automated tests pass on Windows |
-| 1. Benchmark (in progress) | Five new fictional cases tested; continue toward ten openly shareable deterministic cases and compare with established reducers | At least eight of ten preserve selected failure; document unsuccessful cases |
+| 1. Benchmark | Five general fictional, three generic differential and three public-issue-derived cases exist; `dfshrink` comparison and unsuccessful scale case are documented | Narrow technical benchmark complete; independent-case reach remains unproven |
 | 2. Usability | Generic result-mismatch oracle, no-overwrite CSV/JSONL differential scaffolds and private timed pilot protocol exist; broader templates and guided errors remain | Three independent users can author a case and get useful output |
 | 3. Coverage | JSONL record/key reduction is implemented; typed replacement, broader JSON/Parquet, dependency capture and fresh-environment replay remain | Demonstrate on held-out cases and Windows/Linux CI |
 | 4. Optional agent | Local or opt-in model suggests bounded transformations, each executed before acceptance | Measured benefit over deterministic strategies, with privacy flow reviewed |

@@ -11,7 +11,6 @@ from pathlib import Path
 import subprocess
 import sys
 import tempfile
-import time
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -32,7 +31,6 @@ def exercise(root: Path, trial_id: str, phase: str, example: str) -> dict:
     case_dir = root / f"{trial_id}-{phase}-{example}"
     export_dir = root / f"{trial_id}-{phase}-{example}-export"
     input_format = EXAMPLES[example]["format"]
-    started = time.perf_counter()
     create_scaffold(case_dir, input_format, example)
     baseline = check_case(case_dir / "case.json")
     report = run_case(case_dir / "case.json", export_dir)
@@ -48,7 +46,6 @@ def exercise(root: Path, trial_id: str, phase: str, example: str) -> dict:
         "phase": phase,
         "example": example,
         "format": input_format,
-        "elapsed_seconds": round(time.perf_counter() - started, 3),
         "baseline_ready": baseline["ready_to_reduce"],
         "source_rows": report["source_rows"],
         "output_rows": report["output_rows"],
@@ -80,8 +77,7 @@ def main() -> None:
     for result in results:
         print(
             f"{result['trial_id']} {result['phase']} {result['example']}: "
-            f"ready={result['baseline_ready']} replay={result['fresh_replay']} "
-            f"{result['elapsed_seconds']:.3f}s"
+            f"ready={result['baseline_ready']} replay={result['fresh_replay']}"
         )
 
 

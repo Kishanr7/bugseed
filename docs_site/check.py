@@ -25,7 +25,7 @@ class PageParser(HTMLParser):
 
 def main() -> None:
     pages = sorted(DIST.glob("*.html"))
-    assert len(pages) >= 9, "expected dashboard and eight document pages"
+    assert len(pages) >= 17, "expected the complete private-v1 document set"
     for page in pages:
         html = page.read_text(encoding="utf-8")
         parser = PageParser()
@@ -33,6 +33,7 @@ def main() -> None:
         assert html.lower().startswith("<!doctype html>"), page
         assert {"main", "nav", "title"}.issubset(parser.tags), page
         assert "http-equiv=\"refresh\"" not in html, page
+        assert html.count("<table>") == html.count('class="table-wrap"'), (page, "unwrapped table")
         for tag, url in parser.resources:
             assert tag != "script", (page, url)
             assert url and not urlsplit(url).scheme and not url.startswith("//"), (page, tag, url)
@@ -48,6 +49,8 @@ def main() -> None:
     assert "Who uses this?" in dashboard
     assert "6 / 6" in dashboard and "15 / 15" in dashboard
     assert "Synthetic usability trials" in dashboard and "Edge cases and defects" in dashboard
+    assert "Private v1 audit" in dashboard
+    assert "Should BugSeed exist?" in dashboard
     print(f"Validated {len(pages)} local HTML pages and their links/resources")
 
 

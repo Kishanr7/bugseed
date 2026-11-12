@@ -25,7 +25,7 @@ The recipient does not need BugSeed. The workflow remains local and has no produ
 | Spark feasibility | Same-version function case and documented 3.5.7→4.2.0 ANSI-default case | Two narrow authored proofs |
 | Spark candidate cost | Persistent workers reduced two single observations while retaining fresh final replay | Internal experiment; no general reset guarantee |
 | Independent technical cases | Three public-issue-derived DuckDB fixtures, two materially reduced | Adapted evidence, not reporter/user cases |
-| Cross-platform core | Private CI installs/runs package, tests, scaffolds and browser docs on Windows and Ubuntu | Passing |
+| Cross-platform core | Commit `81c8e0f` passed private Windows/Ubuntu CI; current hardening commit is locally green but queued before job allocation | Previous baseline passing; current revision pending |
 | Privacy | Source-value review cues, no hosted data path, contribution/issue safeguards | Risk reduced, never certified anonymous |
 | Independent authoring | Timed protocol and empty de-identified log | Not run; zero people; synthetic trials are not substitutes |
 | Repeat use | Three synthetic return paths pass; real return requires a person choosing a later case | No behavioral evidence |
@@ -35,7 +35,7 @@ The recipient does not need BugSeed. The workflow remains local and has no produ
 
 - 37 integration tests pass locally; private Windows/Ubuntu CI must pass this revision before acceptance.
 - Three assistant-authored first-use and three different repeat-use workflows pass mechanically.
-- Fifteen adversarial workflow cases pass. They found seven defects in review generation, export atomicity/interruption, transform shape validation, timeout cleanup and path-safe guidance; each is fixed and documented.
+- Fifteen adversarial workflow cases pass. Implementation, evidence and browser QA found nine defects in review generation, export atomicity/interruption, transform shape validation, timeout cleanup, path-safe guidance, responsive tables and deterministic result files; each is fixed and documented.
 - Five fictional general cases replay their intended witness.
 - Three generic differential classes reduce and replay: null aggregate, join fanout and duplicate output.
 - Public-issue-derived DuckDB cases include two useful reductions and one scale-dependent case that exhausted its budget.

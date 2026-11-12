@@ -9,7 +9,6 @@
       "phase": "first_use",
       "example": "null",
       "format": "csv",
-      "elapsed_seconds": 1.091,
       "baseline_ready": true,
       "source_rows": {
         "records": 3
@@ -26,7 +25,6 @@
       "phase": "repeat_use",
       "example": "filter",
       "format": "jsonl",
-      "elapsed_seconds": 1.534,
       "baseline_ready": true,
       "source_rows": {
         "records": 3
@@ -43,7 +41,6 @@
       "phase": "first_use",
       "example": "duplicates",
       "format": "csv",
-      "elapsed_seconds": 1.234,
       "baseline_ready": true,
       "source_rows": {
         "records": 3
@@ -60,7 +57,6 @@
       "phase": "repeat_use",
       "example": "null",
       "format": "csv",
-      "elapsed_seconds": 1.202,
       "baseline_ready": true,
       "source_rows": {
         "records": 3
@@ -77,7 +73,6 @@
       "phase": "first_use",
       "example": "filter",
       "format": "jsonl",
-      "elapsed_seconds": 1.741,
       "baseline_ready": true,
       "source_rows": {
         "records": 3
@@ -94,7 +89,6 @@
       "phase": "repeat_use",
       "example": "duplicates",
       "format": "csv",
-      "elapsed_seconds": 1.235,
       "baseline_ready": true,
       "source_rows": {
         "records": 3

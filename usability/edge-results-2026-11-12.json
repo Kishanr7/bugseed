@@ -20,7 +20,7 @@
       "case": "existing export is preserved",
       "passed": true,
       "expected": "refuse without mutation",
-      "observed": "output already exists: C:\\Users\\Kishan\\AppData\\Local\\Temp\\bugseed-edge-cases-c0wbq77r\\collision-export"
+      "observed": "output already exists"
     },
     {
       "case": "transform exception is not selected",

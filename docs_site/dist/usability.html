@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Synthetic usability trials · BugSeed</title><link rel="stylesheet" href="style.css"></head><body><div class="shell"><aside class="side"><div class="mark">BugSeed</div><small>Local project workspace</small><nav aria-label="Documents"><a href="index.html" class="">Dashboard</a><a href="overview.html" class="">Overview</a><a href="contributing.html" class="">Contributing safely</a><a href="security.html" class="">Security policy</a><a href="direction.html" class="">Where to invest</a><a href="market.html" class="">Who uses this?</a><a href="product.html" class="">Product specification</a><a href="status.html" class="">Private v1 status</a><a href="pilot.html" class="">Private pilot guide</a><a href="usability.html" class="active">Synthetic usability trials</a><a href="edges.html" class="">Edge cases and defects</a><a href="synthetic.html" class="">First benchmark</a><a href="public.html" class="">Public cases and reducers</a><a href="differential.html" class="">Differential benchmark</a><a href="review.html" class="">Sample export review</a></nav><div class="privacy">Private local files<br>No hosting or account connection</div></aside><main class="main"><div class="top"><span>Project evidence and design</span><span>12 November 2026 · local copy</span></div><div class="content"><article class="doc"><h1 id="synthetic-usability-trials">Synthetic usability trials</h1>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Synthetic usability trials · BugSeed</title><link rel="stylesheet" href="style.css"></head><body><div class="shell"><aside class="side"><div class="mark">BugSeed</div><small>Local project workspace</small><nav aria-label="Documents"><a href="index.html" class="">Dashboard</a><a href="overview.html" class="">Overview</a><a href="contributing.html" class="">Contributing safely</a><a href="security.html" class="">Security policy</a><a href="direction.html" class="">Where to invest</a><a href="market.html" class="">Who uses this?</a><a href="product.html" class="">Product specification</a><a href="status.html" class="">Private v1 status</a><a href="audit.html" class="">Private v1 audit</a><a href="viability.html" class="">Should BugSeed exist?</a><a href="pilot.html" class="">Private pilot guide</a><a href="usability.html" class="active">Synthetic usability trials</a><a href="edges.html" class="">Edge cases and defects</a><a href="synthetic.html" class="">First benchmark</a><a href="public.html" class="">Public cases and reducers</a><a href="differential.html" class="">Differential benchmark</a><a href="review.html" class="">Sample export review</a></nav><div class="privacy">Private local files<br>No hosting or account connection</div></aside><main class="main"><div class="top"><span>Project evidence and design</span><span>12 November 2026 · local copy</span></div><div class="content"><article class="doc"><h1 id="synthetic-usability-trials">Synthetic usability trials</h1>
 <p><strong>Status:</strong> Assistant-authored workflow evidence from 12 November 2026. These
 are not independent people, external users, adoption, or proof that someone
 would return. The real human-pilot log remains empty.</p>
@@ -10,7 +10,7 @@ readable and repeatable without weakening the oracle or export review.</p>
 <h2 id="three-isolated-first-use-paths">Three isolated first-use paths</h2>
 <p>Each synthetic path starts in a separate temporary directory and uses a
 different fictional case. Nothing is copied between them:</p>
-<table>
+<div class="table-wrap"><table>
 <thead>
 <tr>
 <th>Trial</th>
@@ -39,7 +39,7 @@ different fictional case. Nothing is copied between them:</p>
 <td>JSONL</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>Each path creates a ready example, checks the full baseline, reduces it,
 creates <code>review.md</code>, and runs the standalone replay. The command path is:</p>
 <pre><code class="language-text">bugseed-new-differential --example null --out MY_CASE

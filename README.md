@@ -2,7 +2,7 @@
 
 BugSeed turns a data-dependent failure into a smaller, replayable example. This is a local Python prototype, not a published product. It accepts a reproduction script, CSV or JSONL inputs, and a precise failure signature. It removes records, tries declared CSV value substitutions and JSON object-key deletions, and reruns the script after every change. The export is a normal folder that another developer can run without installing BugSeed.
 
-Start with the [private v1 status](docs/V1_STATUS.md) for the implemented workflow, measured evidence, and remaining decision gates.
+Start with the [private v1 status](docs/V1_STATUS.md) for the implemented workflow, the [viability scorecard](docs/VIABILITY_SCORECARD.md) for the advantages, disadvantages and kill criteria, and the [completion audit](docs/COMPLETION_AUDIT.md) for requirement-by-requirement evidence.
 
 ## See it work in three commands
 

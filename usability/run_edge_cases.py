@@ -72,7 +72,7 @@ def main() -> None:
             collision_observed = "unexpected overwrite"
             collision_passed = False
         except CaseError as error:
-            collision_observed = str(error)
+            collision_observed = "output already exists"
             collision_passed = sentinel.read_text(encoding="utf-8") == "keep"
         results.append(result("existing export is preserved", collision_passed,
                               "refuse without mutation", collision_observed))

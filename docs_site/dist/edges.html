@@ -1,9 +1,9 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Edge cases and defects · BugSeed</title><link rel="stylesheet" href="style.css"></head><body><div class="shell"><aside class="side"><div class="mark">BugSeed</div><small>Local project workspace</small><nav aria-label="Documents"><a href="index.html" class="">Dashboard</a><a href="overview.html" class="">Overview</a><a href="contributing.html" class="">Contributing safely</a><a href="security.html" class="">Security policy</a><a href="direction.html" class="">Where to invest</a><a href="market.html" class="">Who uses this?</a><a href="product.html" class="">Product specification</a><a href="status.html" class="">Private v1 status</a><a href="pilot.html" class="">Private pilot guide</a><a href="usability.html" class="">Synthetic usability trials</a><a href="edges.html" class="active">Edge cases and defects</a><a href="synthetic.html" class="">First benchmark</a><a href="public.html" class="">Public cases and reducers</a><a href="differential.html" class="">Differential benchmark</a><a href="review.html" class="">Sample export review</a></nav><div class="privacy">Private local files<br>No hosting or account connection</div></aside><main class="main"><div class="top"><span>Project evidence and design</span><span>12 November 2026 · local copy</span></div><div class="content"><article class="doc"><h1 id="edge-case-and-defect-report">Edge-case and defect report</h1>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Edge cases and defects · BugSeed</title><link rel="stylesheet" href="style.css"></head><body><div class="shell"><aside class="side"><div class="mark">BugSeed</div><small>Local project workspace</small><nav aria-label="Documents"><a href="index.html" class="">Dashboard</a><a href="overview.html" class="">Overview</a><a href="contributing.html" class="">Contributing safely</a><a href="security.html" class="">Security policy</a><a href="direction.html" class="">Where to invest</a><a href="market.html" class="">Who uses this?</a><a href="product.html" class="">Product specification</a><a href="status.html" class="">Private v1 status</a><a href="audit.html" class="">Private v1 audit</a><a href="viability.html" class="">Should BugSeed exist?</a><a href="pilot.html" class="">Private pilot guide</a><a href="usability.html" class="">Synthetic usability trials</a><a href="edges.html" class="active">Edge cases and defects</a><a href="synthetic.html" class="">First benchmark</a><a href="public.html" class="">Public cases and reducers</a><a href="differential.html" class="">Differential benchmark</a><a href="review.html" class="">Sample export review</a></nav><div class="privacy">Private local files<br>No hosting or account connection</div></aside><main class="main"><div class="top"><span>Project evidence and design</span><span>12 November 2026 · local copy</span></div><div class="content"><article class="doc"><h1 id="edge-case-and-defect-report">Edge-case and defect report</h1>
 <p><strong>Status:</strong> Active adversarial testing, 12 November 2026. All cases are
 assistant-authored and local. This is technical QA, not human usability or
 market evidence.</p>
 <h2 id="defects-found-in-this-testing-round">Defects found in this testing round</h2>
-<table>
+<div class="table-wrap"><table>
 <thead>
 <tr>
 <th>ID</th>
@@ -55,8 +55,20 @@ market evidence.</p>
 <td>An interrupted run could leave a child transform or hidden partial staging directory behind</td>
 <td>Candidate/replay communication now terminates the process tree on any interruption, and export staging catches <code>BaseException</code>; a simulated <code>KeyboardInterrupt</code> verifies no partial export</td>
 </tr>
+<tr>
+<td>D8</td>
+<td>Markdown tables expanded the document beyond the mobile viewport</td>
+<td>The browser hub validated structurally, but long comparison tables forced horizontal page overflow and made the report appear tiny</td>
+<td>The renderer now wraps every Markdown and review table in a bounded horizontal scroller; validation fails on any unwrapped table and mobile screenshots are checked</td>
+</tr>
+<tr>
+<td>D9</td>
+<td>Verification rewrote committed evidence with elapsed seconds and a random temporary path</td>
+<td>A no-change test run created noisy diffs, making the evidence hard to review and reproduce</td>
+<td>Machine results now contain only deterministic outcomes/counts; repeating both runners produces byte-identical JSON</td>
+</tr>
 </tbody>
-</table>
+</table></div>
 <h2 id="automated-adversarial-matrix">Automated adversarial matrix</h2>
 <p>Run:</p>
 <pre><code class="language-text">python usability/run_edge_cases.py

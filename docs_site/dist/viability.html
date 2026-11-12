@@ -1,0 +1,293 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Should BugSeed exist? · BugSeed</title><link rel="stylesheet" href="style.css"></head><body><div class="shell"><aside class="side"><div class="mark">BugSeed</div><small>Local project workspace</small><nav aria-label="Documents"><a href="index.html" class="">Dashboard</a><a href="overview.html" class="">Overview</a><a href="contributing.html" class="">Contributing safely</a><a href="security.html" class="">Security policy</a><a href="direction.html" class="">Where to invest</a><a href="market.html" class="">Who uses this?</a><a href="product.html" class="">Product specification</a><a href="status.html" class="">Private v1 status</a><a href="audit.html" class="">Private v1 audit</a><a href="viability.html" class="active">Should BugSeed exist?</a><a href="pilot.html" class="">Private pilot guide</a><a href="usability.html" class="">Synthetic usability trials</a><a href="edges.html" class="">Edge cases and defects</a><a href="synthetic.html" class="">First benchmark</a><a href="public.html" class="">Public cases and reducers</a><a href="differential.html" class="">Differential benchmark</a><a href="review.html" class="">Sample export review</a></nav><div class="privacy">Private local files<br>No hosting or account connection</div></aside><main class="main"><div class="top"><span>Project evidence and design</span><span>12 November 2026 · local copy</span></div><div class="content"><article class="doc"><h1 id="should-bugseed-exist-advantages-disadvantages-and-kill-criteria">Should BugSeed exist? Advantages, disadvantages and kill criteria</h1>
+<p><strong>Decision date:</strong> 12 November 2026. <strong>Verdict:</strong> BugSeed has earned a small
+private pilot as a portable reproduction-handoff utility. It has not earned a
+broad platform build, a success probability, or a claim that people will return.
+This document is deliberately designed to defeat sunk-cost thinking.</p>
+<h2 id="the-one-job-that-is-genuinely-credible">The one job that is genuinely credible</h2>
+<blockquote>
+<p>A deterministic data failure or before/after behavior difference depends on
+a large or sensitive local fixture. An engineer needs to give a permitted,
+smaller, runnable case to a teammate, maintainer or vendor without handing
+over the original input.</p>
+</blockquote>
+<p>BugSeed repeatedly runs trusted local code while removing records and supported
+structure. It accepts a candidate only when the exact selected observable still
+occurs, then publishes an atomic folder with standalone replay and a review
+inventory. That is more useful than “here is the row I think is bad” when the
+failure depends on multiple rows, joins, nulls, duplicates or engine behavior.</p>
+<p>The job is real—the linked public issues in the <a href="market.html">market assessment</a>
+show maintainers blocked by unshareable or oversized inputs—but its frequency,
+setup cost and willingness to adopt BugSeed remain unmeasured.</p>
+<h2 id="where-bugseed-is-better">Where BugSeed is better</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Advantage</th>
+<th>Why it can matter</th>
+<th>Strength of evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Black-box process contract</td>
+<td>Works around a trusted local script instead of requiring a Polars, warehouse or property-testing API</td>
+<td>Implemented across Python, SQLite, DuckDB and two narrow Spark proofs</td>
+</tr>
+<tr>
+<td>Multiple related inputs</td>
+<td>Can reduce two CSV/JSONL inputs while preserving relationships observed by the oracle</td>
+<td>Join fanout examples and cross-input final-pass tests pass</td>
+</tr>
+<tr>
+<td>Exact selected failure</td>
+<td>Exit code plus marker separates the intended bug from a different crash, pass or timeout</td>
+<td>Regression tests cover wrong marker, different failure, timeout and final fresh verification</td>
+</tr>
+<tr>
+<td>Portable recipient folder</td>
+<td>Recipient runs <code>replay.py</code> without installing BugSeed</td>
+<td>Fresh isolated installs and exported replay pass</td>
+</tr>
+<tr>
+<td>Review before disclosure</td>
+<td>Inventory navigates retained files, schema/paths, source matches and code cues without printing cell values into the report</td>
+<td>Implemented; still not privacy certification</td>
+</tr>
+<tr>
+<td>Atomic handoff</td>
+<td>A late review/write failure or Ctrl+C does not leave a partial folder that looks shareable</td>
+<td>Adversarial failure/interruption cases pass</td>
+</tr>
+<tr>
+<td>Captured before/after differences</td>
+<td>Duplicate-sensitive bag comparison and ordered schema distinguish changes in existing fixtures</td>
+<td>Three differential classes plus same/cross-version Spark proofs pass</td>
+</tr>
+<tr>
+<td>Local and account-free</td>
+<td>No hosted fixture, model call, telemetry, warehouse login or recipient account</td>
+<td>True for current CLI and static docs</td>
+</tr>
+</tbody>
+</table></div>
+<p>These advantages form a workflow package. None is a durable algorithmic moat.
+Several could be upstream contributions to a stronger existing reducer.</p>
+<h2 id="where-bugseed-is-worse">Where BugSeed is worse</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Disadvantage</th>
+<th>Consequence</th>
+<th>Stronger alternative or mitigation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>User must author a deterministic oracle or two wrappers</td>
+<td>Setup may cost more than manual minimization; incorrect markers can preserve the wrong cause</td>
+<td>Existing test/validator with <code>dfshrink</code>; generated strategies with Hypothesis; measure author time</td>
+</tr>
+<tr>
+<td>CSV/JSONL-first</td>
+<td>Parquet, warehouse tables, Arrow objects and production job graphs need manual adapters/materialization</td>
+<td><code>dfshrink</code> for Polars; Recce/warehouse tools for dbt/SQL review</td>
+</tr>
+<tr>
+<td>Episodic individual trigger</td>
+<td>Most engineers will not use it daily, weakening habit and word of mouth</td>
+<td>Treat the platform/support team as the retention unit; do not call it a consumer app</td>
+</tr>
+<tr>
+<td>Repeated process startup</td>
+<td>Spark examples took tens of seconds for seven checks; larger or expensive jobs can be impractical</td>
+<td>Framework-native shrinker, persistent adapter with a proven reset contract, or no reduction</td>
+</tr>
+<tr>
+<td>No sandbox</td>
+<td>A trusted script can read or change the host outside temporary fixture copies</td>
+<td>Run only permitted trusted code in an isolated environment</td>
+</tr>
+<tr>
+<td>No privacy guarantee</td>
+<td>Residual values, structure, code, paths and business facts can remain</td>
+<td>Mandatory human review; never label an export anonymous or safe automatically</td>
+</tr>
+<tr>
+<td>No root-cause inference</td>
+<td>A minimal observable can still represent a different causal bug</td>
+<td>Repaired/fixed-version controls and recipient judgment</td>
+</tr>
+<tr>
+<td>Weak schema-changing starter</td>
+<td>Ready templates require output keys to match input fields; schema changes need a custom wrapper</td>
+<td>Keep explicit rather than silently ignoring fields</td>
+</tr>
+<tr>
+<td>No environment capture</td>
+<td>Recipient may lack Python packages, engine versions or Java</td>
+<td>Named requirements are copied; full lock/container capture is future work only if pilots demand it</td>
+</tr>
+<tr>
+<td>No distribution or community evidence</td>
+<td>Private repo has no users, stars, contributors, issue traffic or organic discovery</td>
+<td>A permitted pilot must precede any public launch plan</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="competitive-reality">Competitive reality</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Existing tool/category</th>
+<th>What it already does better</th>
+<th>The only remaining BugSeed angle</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>dfshrink</code> 0.1.2</td>
+<td>Polars-native row/value shrinking, validator adapters, minimality, code/Markdown repros and CI assertions</td>
+<td>Multi-input black-box process replay plus disclosure review</td>
+</tr>
+<tr>
+<td>Hypothesis</td>
+<td>Generates and shrinks structured failing examples, stores/replays failures and checks the minimal case again</td>
+<td>Starts from a captured fixture when a strategy does not exist</td>
+</tr>
+<tr>
+<td>Shrink Ray</td>
+<td>Broader generic and format-aware file reduction</td>
+<td>Windows-local reviewed handoff and multiple declared input files</td>
+</tr>
+<tr>
+<td>Recce and warehouse diff tools</td>
+<td>Repeated PR/CI data review, lineage, warehouse integration and team workflow</td>
+<td>Small local counterexample package, not general PR review</td>
+</tr>
+<tr>
+<td>Spark/DataComPy/Spark Diff</td>
+<td>Native DataFrame equality/diff semantics</td>
+<td>Reduce the <em>input</em> that retains one selected difference</td>
+</tr>
+<tr>
+<td>Bespoke script/manual deletion</td>
+<td>Zero new dependency and complete local flexibility</td>
+<td>Repeatable checks, bounded search, atomic packaging and review navigation</td>
+</tr>
+</tbody>
+</table></div>
+<p>The competitive position is therefore <strong>complementary and narrow</strong>, not a new
+category. If participants do not specifically value multi-input replay and
+reviewed handoff, BugSeed should not remain a standalone project.</p>
+<h2 id="usefulness-scorecard">Usefulness scorecard</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Dimension</th>
+<th>Current rating</th>
+<th>Evidence-based reading</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Problem reality</td>
+<td>Green</td>
+<td>Multiple public reports show reproduction blocked by large/private input</td>
+</tr>
+<tr>
+<td>Technical feasibility</td>
+<td>Green for narrow v1</td>
+<td>Local tests, public-derived fixtures and replay packages pass</td>
+</tr>
+<tr>
+<td>First-run clarity</td>
+<td>Amber</td>
+<td>Synthetic paths improved it and found defects; no independent author yet</td>
+</tr>
+<tr>
+<td>Recurring individual use</td>
+<td>Red</td>
+<td>Trigger is incident-driven, not daily</td>
+</tr>
+<tr>
+<td>Recurring team use</td>
+<td>Amber</td>
+<td>Plausible across a support/platform queue; no return behavior measured</td>
+</tr>
+<tr>
+<td>Differentiation</td>
+<td>Amber-red</td>
+<td>Handoff/review is distinct; reduction and PR review are crowded</td>
+</tr>
+<tr>
+<td>Switching cost</td>
+<td>Red</td>
+<td>Oracle/wrapper and dependency setup are substantial</td>
+</tr>
+<tr>
+<td>Privacy safety</td>
+<td>Amber-red</td>
+<td>Local workflow and review reduce risk; they do not certify disclosure</td>
+</tr>
+<tr>
+<td>Performance reach</td>
+<td>Red outside small deterministic cases</td>
+<td>Fresh-process engine startup dominates Spark examples</td>
+</tr>
+<tr>
+<td>Open-source/career signal</td>
+<td>Amber-green</td>
+<td>Robust engineering and an honest benchmark story are demonstrable; virality is not</td>
+</tr>
+<tr>
+<td>Market validation</td>
+<td>Red</td>
+<td>Zero independent people, zero behavioral repeats, zero distribution data</td>
+</tr>
+</tbody>
+</table></div>
+<p>The overall verdict is <strong>pilot, do not scale</strong>. A red market-validation row is
+not repaired by adding more unit tests.</p>
+<h2 id="continue-criteria">Continue criteria</h2>
+<p>Proceed beyond private v1 only if observed, permitted evidence shows:</p>
+<ol>
+<li>At least two of three independent authors create a useful replay package in
+   60 minutes without anyone editing their oracle.</li>
+<li>The median end-to-end effort is no worse than a comparable normal method,
+   or recipients judge the package materially more useful despite modest extra
+   author time.</li>
+<li>At least two completed attempts specifically cite multi-input replay,
+   recipient portability or review inventory as value—not merely “automatic
+   row deletion.”</li>
+<li>At least one team voluntarily returns with a separate case within four
+   weeks, and the recipient can replay it in a fresh permitted environment.</li>
+<li>The dominant blockers are fixable workflow gaps, not “I already use
+   dfshrink/Hypothesis/Recce” or “writing the oracle is harder than debugging.”</li>
+</ol>
+<h2 id="kill-or-upstream-criteria">Kill or upstream criteria</h2>
+<p>Stop standalone product expansion if any of these patterns appears after the
+minimum pilot:</p>
+<ul>
+<li>fewer than two of three independent authors finish without hands-on oracle edits;</li>
+<li>the oracle/wrapper is the dominant cost and the export is not materially more useful;</li>
+<li>nobody returns with a separate case in four weeks;</li>
+<li>participants' existing tools already produce an adequate regression artifact;</li>
+<li>value depends on adding a warehouse, cloud agent, broad Spark platform or
+  privacy promise before the narrow handoff is useful; or</li>
+<li>real cases are mainly intermittent, performance/scale-dependent or unsafe to
+  copy, which contradicts the current reducer contract.</li>
+</ul>
+<p>If the reducer is useful but the standalone product is not, contribute the
+atomic export, multi-input orchestration or review-inventory ideas upstream.
+That is a successful engineering outcome, not a reason to keep a weak product alive.</p>
+<h2 id="career-and-open-source-breakout-potential">Career and open-source breakout potential</h2>
+<p>BugSeed is unlikely to spread through nostalgia, entertainment or consumer
+sharing. Its breakout path, if any, is a sharp engineering story: a public data
+bug reduced from an intimidating fixture to one reviewed replay package, with
+reproducible benchmarks and candid failure cases. That can signal excellent
+data-infrastructure, testing and product judgment even if the user base remains
+niche.</p>
+<p>The wrong strategy is to inflate it into an “AI data agent.” The credible story
+is smaller: we found a real handoff failure, built the reducer safely, compared
+it with strong alternatives, documented where it loses, and stopped or doubled
+down based on observed repeat use.</p></article></div><div class="footer">Generated from local Markdown and JSON. Rebuild after source changes.</div></main></div></body></html>

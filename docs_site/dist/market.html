@@ -1,11 +1,11 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Who uses this? · BugSeed</title><link rel="stylesheet" href="style.css"></head><body><div class="shell"><aside class="side"><div class="mark">BugSeed</div><small>Local project workspace</small><nav aria-label="Documents"><a href="index.html" class="">Dashboard</a><a href="overview.html" class="">Overview</a><a href="contributing.html" class="">Contributing safely</a><a href="security.html" class="">Security policy</a><a href="direction.html" class="">Where to invest</a><a href="market.html" class="active">Who uses this?</a><a href="product.html" class="">Product specification</a><a href="status.html" class="">Private v1 status</a><a href="pilot.html" class="">Private pilot guide</a><a href="usability.html" class="">Synthetic usability trials</a><a href="edges.html" class="">Edge cases and defects</a><a href="synthetic.html" class="">First benchmark</a><a href="public.html" class="">Public cases and reducers</a><a href="differential.html" class="">Differential benchmark</a><a href="review.html" class="">Sample export review</a></nav><div class="privacy">Private local files<br>No hosting or account connection</div></aside><main class="main"><div class="top"><span>Project evidence and design</span><span>12 November 2026 · local copy</span></div><div class="content"><article class="doc"><h1 id="bugseed-demand-repeat-use-and-the-decision-to-build">BugSeed: demand, repeat use, and the decision to build</h1>
-<p><strong>Assessment date:</strong> 11 November 2026. <strong>Evidence level:</strong> Problem evidence and local technical tests; no independent users, retention data, or revenue. This is an assessment of a private prototype, not a measured probability of commercial success. The later <a href="direction.html">product direction</a> evaluates a differential debugger as the lead bet.</p>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Who uses this? · BugSeed</title><link rel="stylesheet" href="style.css"></head><body><div class="shell"><aside class="side"><div class="mark">BugSeed</div><small>Local project workspace</small><nav aria-label="Documents"><a href="index.html" class="">Dashboard</a><a href="overview.html" class="">Overview</a><a href="contributing.html" class="">Contributing safely</a><a href="security.html" class="">Security policy</a><a href="direction.html" class="">Where to invest</a><a href="market.html" class="active">Who uses this?</a><a href="product.html" class="">Product specification</a><a href="status.html" class="">Private v1 status</a><a href="audit.html" class="">Private v1 audit</a><a href="viability.html" class="">Should BugSeed exist?</a><a href="pilot.html" class="">Private pilot guide</a><a href="usability.html" class="">Synthetic usability trials</a><a href="edges.html" class="">Edge cases and defects</a><a href="synthetic.html" class="">First benchmark</a><a href="public.html" class="">Public cases and reducers</a><a href="differential.html" class="">Differential benchmark</a><a href="review.html" class="">Sample export review</a></nav><div class="privacy">Private local files<br>No hosting or account connection</div></aside><main class="main"><div class="top"><span>Project evidence and design</span><span>12 November 2026 · local copy</span></div><div class="content"><article class="doc"><h1 id="bugseed-demand-repeat-use-and-the-decision-to-build">BugSeed: demand, repeat use, and the decision to build</h1>
+<p><strong>Assessment date:</strong> 12 November 2026. <strong>Evidence level:</strong> Problem evidence, public competitor documentation and local technical/usability simulations; no independent users, retention data or revenue. This is an assessment of a private prototype, not a measured probability of commercial success. The <a href="direction.html">product direction</a> evaluates a differential debugger as the lead bet.</p>
 <h2 id="the-honest-answer">The honest answer</h2>
 <p>BugSeed is unlikely to be a daily app for an individual. Most engineers do not minimize a failing data fixture every day. The likely repeat unit is a <strong>team</strong> that investigates data incidents, files upstream engine issues, supports customer integrations, or maintains data libraries. A useful outcome could be a recurring developer tool used during incidents and in CI, rather than a consumer habit or a viral one-time demo.</p>
 <p>There is demonstrable friction: in <a href="https://github.com/duckdb/duckdb/issues/19366">DuckDB issue 19366</a>, a reporter initially could not share a confidential Parquet file and a maintainer could not proceed without a reproducer; the reporter later produced a small fictional example. <a href="https://github.com/pola-rs/polars/issues/18739">Polars issue 18739</a> records a reporter unable to share the Parquet input and unable to synthesize a reproducer. In <a href="https://github.com/pandas-dev/pandas/issues/25571">pandas issue 25571</a>, a maintainer asked for a minimal case while the reporter could not share large data. These examples establish a real workflow problem. They do <strong>not</strong> show its frequency in the market, willingness to install BugSeed, or that the current CSV/JSONL tool would solve those particular cases.</p>
-<p>Our prototype has five successful fictional cases, three issue-derived DuckDB cases that replay (two shrink materially), one fictional differential spike, and no external pilots. No credible numerical “success ratio” follows from that. The ratios to measure next are <strong>useful handoffs per attempted real case</strong> and <strong>repeat team use</strong>.</p>
+<p>Our prototype has five successful fictional reducer cases, three issue-derived DuckDB cases that replay (two shrink materially), three generic differential classes, two narrow Spark proofs, six synthetic first/repeat workflows, fifteen adversarial workflows and no external pilots. The larger test count improves engineering confidence, not demand confidence. No credible numerical “success ratio” follows from it. The ratios to measure next are <strong>useful handoffs per attempted independent case</strong>, <strong>authoring time versus the user's normal method</strong>, and <strong>separate incidents chosen for repeat use</strong>.</p>
 <h2 id="who-would-use-it-where-and-how-often">Who would use it, where, and how often?</h2>
-<table>
+<div class="table-wrap"><table>
 <thead>
 <tr>
 <th>User</th>
@@ -52,14 +52,65 @@
 <td>Not a consumer product</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>The current narrow customer is a Python data engineer who can already reproduce a CSV/JSONL-backed failure and needs a smaller, inspectable handoff. The proposed differential direction would target developers reviewing changed transformations. BugSeed's generic differential example supplies the comparison marker, but the author must still provide two transformation scripts with the result contract. If setup takes longer than manual work, users may leave. This setup cost is the main product risk.</p>
+<h3 id="the-recurring-use-ladder">The recurring-use ladder</h3>
+<p>The product does not become recurring merely because the same synthetic author can run a second template. There are three materially different loops:</p>
+<ol>
+<li><strong>Incident loop — available now, naturally episodic.</strong> An engineer uses BugSeed only after a deterministic data-dependent failure exists. This can recur across a platform team even if each engineer uses it rarely. The team, not the individual, is the retention unit.</li>
+<li><strong>Regression-handoff loop — plausible but unvalidated.</strong> A maintainer or integration team asks for the same replay package on multiple tickets. Repeat value comes from a stable recipient contract and review safety, not from the reducer algorithm.</li>
+<li><strong>PR/CI loop — frequent but unimplemented and crowded.</strong> Automatic before/after checks on every relevant change could create weekly or daily use. It also moves BugSeed directly against mature testing and data-review workflows and requires dependable environment capture, lineage and CI integration that v1 does not provide.</li>
+</ol>
+<p>The first loop justifies a useful open-source utility. Only evidence for the second or third loop would justify a broader standalone product.</p>
 <h2 id="competition-and-the-reason-to-exist">Competition and the reason to exist</h2>
-<p><a href="https://github.com/DRMacIver/shrinkray">Shrink Ray</a> is a capable multi-format reducer with generic and format-aware passes, including JSON and optional local-model suggestions. <a href="https://pypi.org/project/dfshrink/">dfshrink</a> handles Polars DataFrames and explicitly reports single-row minimality. <a href="https://github.com/credativ/sqlreduce">SQLreduce</a> focuses on reducing SQL queries. BugSeed's reduction algorithm is not novel. Our isolated <code>dfshrink</code> comparison reached the same row counts on three matching single-table fictional cases; that is not a competitive win.</p>
-<p>The plausible differentiator is the <em>handoff</em>: multiple CSV/JSONL inputs, a selected-failure check, verified transformation proposals, a standalone replay folder, and an explicit inventory of information left inside the export. This is a hypothesis. A real user may prefer a mature reducer plus a few shell commands. If tests show that, contributing handoff features upstream may be a better open-source outcome than maintaining a separate product.</p>
+<p><a href="https://github.com/DRMacIver/shrinkray">Shrink Ray</a> is a capable multi-format reducer with generic and format-aware passes, including JSON and optional local-model suggestions. <a href="https://pypi.org/project/dfshrink/"><code>dfshrink</code> 0.1.2</a> is now more than a row-deletion comparator: its official package documents Polars validator adapters, explicit minimality, regression-code/Markdown rendering, CI assertion support, numeric value shrinking and diagnostics. It remains deliberately Polars-only, but it already owns much of the “failed data check to minimal regression case” story. <a href="https://github.com/credativ/sqlreduce">SQLreduce</a> focuses on reducing SQL queries. BugSeed's reduction algorithm is not novel. Our isolated <code>dfshrink</code> comparison reached the same row counts on three matching single-table fictional cases; that is not a competitive win.</p>
+<p><a href="https://hypothesis.readthedocs.io/en/latest/">Hypothesis</a> already generates, shrinks and replays property-test failures, including a final rerun to check the minimal case for flakiness. It is the stronger choice when the team can express input generation and the property up front. <a href="https://docs.reccehq.com/">Recce</a> now positions automated data review directly in the pull-request loop, with schema/data diffs, impact analysis, CI execution and review history for dbt/warehouse teams. BugSeed should not claim the general “data PR review” category.</p>
+<p>The remaining plausible differentiator is narrower: a <strong>portable, reviewed, multi-input reproduction package for a captured local failure or before/after difference</strong>, independent of Polars, a warehouse account or a property-based generator. That combines an explicit selected-failure check, verified transformation proposals, standalone replay and an inventory of information left inside the export. It is a hypothesis, not a moat. A real user may prefer <code>dfshrink</code>, Hypothesis, Recce, Shrink Ray or a few shell commands. If tests show that, contributing the handoff/review pieces upstream is a better open-source outcome than maintaining a separate product.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Job</th>
+<th>Strong existing option</th>
+<th>BugSeed position now</th>
+<th>Investment implication</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Minimize a Polars validation failure</td>
+<td><code>dfshrink</code></td>
+<td>Broader file/process contract, weaker native DataFrame ergonomics</td>
+<td>Do not compete on row shrinking alone</td>
+</tr>
+<tr>
+<td>Generate and shrink property-test inputs</td>
+<td>Hypothesis</td>
+<td>Starts from captured fixtures instead of strategies</td>
+<td>Integrate conceptually; do not rebuild property testing</td>
+</tr>
+<tr>
+<td>Review dbt/warehouse changes on every PR</td>
+<td>Recce and warehouse-native diff tools</td>
+<td>No warehouse/lineage/PR automation</td>
+<td>Do not enter this category before independent pull</td>
+</tr>
+<tr>
+<td>Reduce arbitrary test files</td>
+<td>Shrink Ray and format-specific reducers</td>
+<td>Windows-local CSV/JSONL workflow plus review/export</td>
+<td>Handoff may differentiate; reducer breadth does not</td>
+</tr>
+<tr>
+<td>Package a private multi-input failure for a recipient</td>
+<td>Usually bespoke scripts and ticket attachments</td>
+<td>Best current fit, with mandatory human review</td>
+<td>Pilot this exact job before adding formats or agents</td>
+</tr>
+</tbody>
+</table></div>
 <h2 id="a-scope-that-could-grow">A scope that could grow</h2>
 <ol>
-<li><strong>Private base:</strong> dependable CSV/JSONL cases, explicit oracle, cross-input record checks, JSONL key checks, review inventory, replay package, documentation and known limitations. It solves one narrow handoff.</li>
+<li><strong>Private base:</strong> dependable CSV/JSONL cases, explicit oracle, cross-input record checks, JSONL key checks, atomic reviewed export, replay package, documentation and known limitations. It solves one narrow handoff.</li>
 <li><strong>Conditional lead direction:</strong> a before/after transformation workflow on the same reducer, with explicit comparison and a regression package. The <a href="direction.html">product decision</a> states the proof gates. Parquet and broader JSON handling remain unbuilt.</li>
 <li><strong>Workflow integration:</strong> a GitHub issue attachment recipe, CI artifact action, or local editor command. Measure whether these shorten time from failure to useful report.</li>
 <li><strong>Optional agent assistance:</strong> propose a witness script or transformations locally, then run every proposal against the selected oracle. An agent must not silently send private fixtures to a service or certify that output is safe.</li>
@@ -68,7 +119,7 @@
 <p>Expansion is plausible as a developer workflow; it is not a reason to build all formats and integrations now. The next capability should follow the failures users actually bring.</p>
 <h2 id="validation-gates-before-calling-it-successful">Validation gates before calling it successful</h2>
 <p>These are proposed decision thresholds, not predictions or completed user work.</p>
-<table>
+<div class="table-wrap"><table>
 <thead>
 <tr>
 <th>Gate</th>
@@ -103,7 +154,9 @@
 <td>Users try it once for novelty and revert to existing tools</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>The current benchmarks do <strong>not</strong> satisfy these gates. One issue-derived case stayed at 20,501 rows after a 50-check budget, illustrating a scale-dependent limitation. That sampling report was closed as intended behavior, so a replay is not proof of an engine bug. Two other issue-derived cases shrink to one record, but neither is a user-authored pilot. Fresh-process Spark proofs took 51.302 and 74.644 seconds for seven checks; bounded persistent-worker experiments reduced the observations to 23.541 and 30.962 seconds while retaining fresh final replay. Those are two tiny authored cases, not a general performance or state-reset claim. The <a href="pilot.html">private pilot protocol</a> is prepared but has no participants or result rows.</p>
 <h2 id="decision-now">Decision now</h2>
-<p>Keep the credible private BugSeed handoff as the engine and test the differential workflow with a bounded local build. Invite external evaluation only when Kishan decides the repository may leave this workspace. Do not invest in a broad AI agent, hosted service, or consumer app on the current evidence. If repeat use fails after real pilots, stop expanding BugSeed and either contribute the useful pieces upstream or choose a product with a more frequent job.</p></article></div><div class="footer">Generated from local Markdown and JSON. Rebuild after source changes.</div></main></div></body></html>
+<p>Keep the credible private BugSeed handoff and differential workflow as a <strong>pilotable utility</strong>, not a presumed standalone platform. The competitive refresh lowers the case for broad feature investment: row shrinking, CI repros and PR data review all have credible incumbents. The next product decision must come from whether independent engineers value BugSeed's portable multi-input reviewed handoff enough to author it and return with another case.</p>
+<p>Invite external evaluation only when Kishan decides the repository may leave this workspace. Do not invest in a broad AI agent, hosted service, warehouse integration or consumer app on the current evidence. If the handoff is not materially better than <code>dfshrink</code>/Hypothesis/Recce/bespoke tests for the participant's job, stop expanding BugSeed and contribute the atomic export/review or multi-input pieces upstream.</p>
+<p>The full benefit/risk comparison and falsifiable stop rules are in the <a href="viability.html">viability scorecard</a>.</p></article></div><div class="footer">Generated from local Markdown and JSON. Rebuild after source changes.</div></main></div></body></html>
