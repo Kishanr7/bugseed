@@ -1,9 +1,10 @@
 # Private v1 completion audit
 
 **Audit date:** 12 November 2026. **Current decision:** Product scope is
-complete for a private technical v1. Final acceptance of the current revision
-is pending its already-queued Windows/Ubuntu CI run. Market validation is not
-claimed and is not manufactured from synthetic tests.
+complete for a private technical v1. Technical acceptance is governed by the
+current-head condition at the end of this audit, rather than a historical CI
+result. Market validation is not claimed and is not manufactured from
+synthetic tests.
 
 ## Requirement-by-requirement evidence
 
@@ -13,7 +14,7 @@ claimed and is not manufactured from synthetic tests.
 | Assess competitive position | Primary project documentation plus the committed `dfshrink` 0.1.2 comparison cover Shrink Ray, dfshrink, Hypothesis, Recce, Spark/DataComPy/Spark Diff and SQLreduce | Complete; no reducer moat claimed |
 | Private usable v1 | Clean Python 3.11 installation exercised all three commands under paths with spaces; three ready examples and an empty authoring template exist | Implemented and locally accepted |
 | End-to-end workflow | [README](../README.md), [product specification](PRODUCT_SPEC.md), generated `START_HERE.md`, check/reduce output, reviewed export and standalone replay describe both author and recipient paths | Complete for documented CSV/JSONL scope |
-| Robust implementation | 37 integration tests, fifteen adversarial workflows, process-tree timeout/interruption cleanup, atomic export and strict wrapper shapes | Locally passing; current CI pending |
+| Robust implementation | 37 integration tests, fifteen adversarial workflows, process-tree timeout/interruption cleanup, atomic export and strict wrapper shapes | Locally passing; current-head CI is an acceptance gate |
 | Independent benchmarks | Five general fictional cases, three differential classes, three public-issue-derived DuckDB cases, `dfshrink` comparison, same/cross-version Spark proofs and unsuccessful scale case | Complete as technical evidence; not user evidence |
 | Readable local browser documentation | Static self-contained hub builds from Markdown/JSON, validates seventeen pages/resources and wraps every table; desktop and 390×844 mobile screenshots were inspected | Complete structurally and visually |
 | Strictly private delivery | GitHub reports `PRIVATE`; no release, package, Pages site or collaborator; `bugseed.rar` is untracked and absent from Git history | Complete and must remain invariant |

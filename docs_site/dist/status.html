@@ -58,8 +58,8 @@
 </tr>
 <tr>
 <td>Cross-platform core</td>
-<td>Commit <code>81c8e0f</code> passed private Windows/Ubuntu CI; current hardening commit is locally green but queued before job allocation</td>
-<td>Previous baseline passing; current revision pending</td>
+<td>The private workflow runs integration, installed-command, usability, adversarial and documentation checks on Windows and Ubuntu</td>
+<td>Enforced gate; final acceptance always requires the current head to pass</td>
 </tr>
 <tr>
 <td>Privacy</td>
@@ -87,7 +87,7 @@
 <ul>
 <li>37 integration tests pass locally; private Windows/Ubuntu CI must pass this revision before acceptance.</li>
 <li>Three assistant-authored first-use and three different repeat-use workflows pass mechanically.</li>
-<li>Fifteen adversarial workflow cases pass. Implementation, evidence and browser QA found nine defects in review generation, export atomicity/interruption, transform shape validation, timeout cleanup, path-safe guidance, responsive tables and deterministic result files; each is fixed and documented.</li>
+<li>Fifteen adversarial workflow cases pass. Implementation, evidence, browser QA and cross-platform CI found ten defects in review generation, export atomicity/interruption, transform shape validation, timeout cleanup, path-safe guidance, responsive tables, deterministic result files and canonical Windows path verification; each is fixed and documented.</li>
 <li>Five fictional general cases replay their intended witness.</li>
 <li>Three generic differential classes reduce and replay: null aggregate, join fanout and duplicate output.</li>
 <li>Public-issue-derived DuckDB cases include two useful reductions and one scale-dependent case that exhausted its budget.</li>

@@ -17,6 +17,7 @@ market evidence.
 | D7 | Ctrl+C could bypass process-tree or export-staging cleanup | An interrupted run could leave a child transform or hidden partial staging directory behind | Candidate/replay communication now terminates the process tree on any interruption, and export staging catches `BaseException`; a simulated `KeyboardInterrupt` verifies no partial export |
 | D8 | Markdown tables expanded the document beyond the mobile viewport | The browser hub validated structurally, but long comparison tables forced horizontal page overflow and made the report appear tiny | The renderer now wraps every Markdown and review table in a bounded horizontal scroller; validation fails on any unwrapped table and mobile screenshots are checked |
 | D9 | Verification rewrote committed evidence with elapsed seconds and a random temporary path | A no-change test run created noisy diffs, making the evidence hard to review and reproduce | Machine results now contain only deterministic outcomes/counts; repeating both runners produces byte-identical JSON |
+| D10 | The spaced-path assertion compared a temporary path alias with the canonical path printed by the CLI | Windows CI falsely reported a quoting failure even though check, reduce and replay all exited successfully | The assertion now resolves its expected case and replay paths exactly as the product does; Windows and Linux CI exercise it |
 
 ## Automated adversarial matrix
 
@@ -58,8 +59,8 @@ The machine result is
 
 ## Next defect-search areas
 
-The next high-risk matrix is Windows/Linux parity for quoted paths and line
-endings, non-ASCII fixtures and filenames, interruption during reduction, and
-larger multi-input cases near the check budget. CI covers both operating
-systems; those new cases should be added only with deterministic expected
-outcomes.
+The next high-risk matrix is Windows/Linux parity for line endings,
+interruption during the reduction search itself, and larger multi-input cases
+near the check budget. CI now covers canonical quoted paths, non-ASCII paths
+and fixture values on both operating systems; new cases should be added only
+with deterministic expected outcomes.

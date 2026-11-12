@@ -51,8 +51,11 @@ def main() -> None:
                                        cwd=spaced_export, capture_output=True, text=True,
                                        check=False)
         guide = (spaced / "START_HERE.md").read_text(encoding="utf-8")
-        case_quoted = f'"{spaced / "case.json"}"'
-        replay_quoted = f'python "{spaced_export / "replay.py"}"'
+        # Windows runners can expose the temp directory through a short or
+        # differently-cased alias while Path.resolve() prints its canonical
+        # form. Compare against the same canonical paths the CLIs emit.
+        case_quoted = f'"{(spaced / "case.json").resolve()}"'
+        replay_quoted = f'python "{(spaced_export / "replay.py").resolve()}"'
         quoted = (case_quoted in guide and case_quoted in spaced_check.stdout and
                   replay_quoted in spaced_reduce.stdout)
         results.append(result("paths with spaces", spaced_check.returncode == 0 and
