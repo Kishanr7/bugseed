@@ -7,9 +7,26 @@ oracles are already prepared.
 
 Do not open `ANSWER_KEY.md` until you have reviewed all three exports.
 
+## Easiest Windows route
+
+Open this folder in File Explorer and double-click `RUN_TRIAL_1.cmd`. It creates
+or reuses the isolated test environment, runs check → reduce → replay, gives
+the export a new timestamped name, and opens formatted `review.html`.
+
+If you prefer one command, paste this as one physical line in PowerShell or
+Command Prompt—there are no continuation characters:
+
+```text
+py -3.11 "D:\Code\OpenAI\Remote-job-switch\bugseed\usability\owner_trials\run_trial.py" 1
+```
+
+Use `2` or `3` instead of `1` only after finishing the earlier trial. If the
+window reports an error, copy it back to Codex rather than repairing the case.
+
 ## Before starting
 
-Reuse the isolated environment from the first demo. In PowerShell:
+The commands below are the manual alternative. Reuse the isolated environment
+from the first demo. In PowerShell:
 
 ```powershell
 $Repo = "D:\Code\OpenAI\Remote-job-switch\bugseed"

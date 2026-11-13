@@ -79,6 +79,12 @@ market evidence.</p>
 <td>A real owner saw headings, pipes and backticks instead of a readable review, obscuring the most important handoff step</td>
 <td>Every export now includes a self-contained <code>review.html</code> with formatted responsive tables, checkboxes and relative links to exported files; Markdown and JSON remain available</td>
 </tr>
+<tr>
+<td>D12</td>
+<td>Copying a multiline PowerShell block left the owner at the <code>&gt;&gt;</code> continuation prompt</td>
+<td>Backtick placement and rendered line breaks caused parser errors before BugSeed started, making the documented happy path unusable</td>
+<td>A Python launcher now performs check → reduce → replay and opens the review; three double-clickable <code>.cmd</code> files and a one-line command avoid PowerShell continuation syntax</td>
+</tr>
 </tbody>
 </table></div>
 <h2 id="automated-adversarial-matrix">Automated adversarial matrix</h2>

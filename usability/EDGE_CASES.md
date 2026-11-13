@@ -19,6 +19,7 @@ market evidence.
 | D9 | Verification rewrote committed evidence with elapsed seconds and a random temporary path | A no-change test run created noisy diffs, making the evidence hard to review and reproduce | Machine results now contain only deterministic outcomes/counts; repeating both runners produces byte-identical JSON |
 | D10 | The spaced-path assertion compared a temporary path alias with the canonical path printed by the CLI | Windows CI falsely reported a quoting failure even though check, reduce and replay all exited successfully | The assertion now resolves its expected case and replay paths exactly as the product does; Windows and Linux CI exercise it |
 | D11 | The primary review opened as raw Markdown on a normal Windows setup | A real owner saw headings, pipes and backticks instead of a readable review, obscuring the most important handoff step | Every export now includes a self-contained `review.html` with formatted responsive tables, checkboxes and relative links to exported files; Markdown and JSON remain available |
+| D12 | Copying a multiline PowerShell block left the owner at the `>>` continuation prompt | Backtick placement and rendered line breaks caused parser errors before BugSeed started, making the documented happy path unusable | A Python launcher now performs check → reduce → replay and opens the review; three double-clickable `.cmd` files and a one-line command avoid PowerShell continuation syntax |
 
 ## Automated adversarial matrix
 

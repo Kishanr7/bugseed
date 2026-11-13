@@ -47,6 +47,7 @@ jobs:
         run: |
           python usability/run_synthetic_trials.py
           python usability/run_edge_cases.py
+          python usability/owner_trials/run_trial.py 1 --test-root .ci-owner-trial --no-open
       - name: Rebuild and validate local browser documentation
         run: |
           python docs_site/build.py
