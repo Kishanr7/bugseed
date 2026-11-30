@@ -1,12 +1,14 @@
 # BugSeed (working name)
 
-BugSeed turns a data-dependent failure into a smaller, replayable example. This is a local Python prototype, not a published product. It accepts a reproduction script, CSV or JSONL inputs, and a precise failure signature. It removes records, tries declared CSV value substitutions and JSON object-key deletions, and reruns the script after every change. The export is a normal folder that another developer can run without installing BugSeed.
+BugSeed turns a data-dependent failure into a smaller, replayable example. It is an early local Python prototype with no release yet. It accepts a reproduction script, CSV or JSONL inputs, and a precise failure signature. It removes records, tries declared CSV value substitutions and JSON object-key deletions, and reruns the script after every change. The export is a normal folder that another developer can run without installing BugSeed.
 
-Start with the [private v1 status](docs/V1_STATUS.md) for the implemented workflow, the [viability scorecard](docs/VIABILITY_SCORECARD.md) for the advantages, disadvantages and kill criteria, and the [completion audit](docs/COMPLETION_AUDIT.md) for requirement-by-requirement evidence.
+So far it has only been run on made-up data, including small cases rebuilt from three public DuckDB bug reports. Nobody outside the project has tried it yet, and it has not been used on real private data.
+
+Start with the [v1 status notes](docs/V1_STATUS.md) for the implemented workflow, the [viability scorecard](docs/VIABILITY_SCORECARD.md) for the advantages, disadvantages and kill criteria, and the [completion audit](docs/COMPLETION_AUDIT.md) for requirement-by-requirement evidence. These notes were written while the repository was private, so some of them still describe it that way.
 
 ## See it work in three commands
 
-After installing this private checkout in an isolated Python 3.11+ environment:
+Clone this repository, create a Python 3.11+ virtual environment, and run `python -m pip install .` from the repository folder. Then:
 
 ```powershell
 bugseed-new-differential --example null --out my-first-case
@@ -27,7 +29,7 @@ To author a real permitted case, omit `--example`. The generated
 `transform()` functions. The comparator and manifest are plumbing unless the
 case needs a different contract.
 
-The [product direction and credit decision](docs/PRODUCT_DIRECTION.md) compares BugSeed with a differential debugger, BackfillGuard and Spark Regression CI. The [market assessment](docs/MARKET_ASSESSMENT.md) explains likely users, repeat use, competitors, and validation gates. The motivating problem, planned user experience, feature map, architecture, risks, and release gates are in [docs/PRODUCT_SPEC.md](docs/PRODUCT_SPEC.md). The [synthetic usability trials](usability/SYNTHETIC_TRIALS.md) record three isolated first-use and three repeat-use workflows; the [edge-case report](usability/EDGE_CASES.md) records adversarial paths and defects. Neither is human validation. The [private pilot guide](docs/PILOT_GUIDE.md) defines the independent authoring test but has not been run. The [differential benchmark](benchmarks/DIFFERENTIAL_2026-11-11.md) reports three local before/after examples and two Spark proofs. The [fictional-case benchmark](benchmarks/BENCHMARK_2026-11-10.md) records five other cases and the quote-fidelity fix. The [public upstream benchmark](benchmarks/PUBLIC_CASES.md) records three pinned DuckDB runs and a `dfshrink` comparison. The earlier research and feasibility experiments are in `../outputs/idea-research-2026-11-09/`.
+The [product direction and credit decision](docs/PRODUCT_DIRECTION.md) compares BugSeed with a differential debugger, BackfillGuard and Spark Regression CI. The [market assessment](docs/MARKET_ASSESSMENT.md) explains likely users, repeat use, competitors, and validation gates. The motivating problem, planned user experience, feature map, architecture, risks, and release gates are in [docs/PRODUCT_SPEC.md](docs/PRODUCT_SPEC.md). The [synthetic usability trials](usability/SYNTHETIC_TRIALS.md) record three isolated first-use and three repeat-use workflows; the [edge-case report](usability/EDGE_CASES.md) records adversarial paths and defects. Neither is human validation. The [pilot guide](docs/PILOT_GUIDE.md) defines the independent authoring test but has not been run. The [differential benchmark](benchmarks/DIFFERENTIAL_2026-11-11.md) reports three local before/after examples and two Spark proofs. The [fictional-case benchmark](benchmarks/BENCHMARK_2026-11-10.md) records five other cases and the quote-fidelity fix. The [public upstream benchmark](benchmarks/PUBLIC_CASES.md) records three pinned DuckDB runs and a `dfshrink` comparison.
 
 ## Try the fictional demo
 
@@ -77,10 +79,6 @@ The replacement declaration groups columns that contain the same kind of identif
 
 The export contains `case.json`, the reduced inputs, the reproduction script, `replay.py`, `report.json`, a short README, and the same local inventory as formatted `review.html`, plain-text `review.md`, and machine-readable `review.json`. An optional `requirements.txt` pin is copied when named in the manifest; BugSeed never installs it automatically. The inventory lists files and hashes, CSV column and JSONL field-path counts, source-matching values, simple value-shape cues, and code/manifest line numbers with possible credential or path cues. It does **not** copy cell values into the review text. Review **every file** before sending it anywhere; cues can miss sensitive information. The exported script may contain secrets, and structural facts or remaining values may still be sensitive.
 
-Kishan's prepared fictional [owner review trial pack](usability/owner_trials/README.md)
-contains a two-input fanout, a nested JSON trigger and a cross-file pending-refund
-case. Its answer key is separate so the reduced witness can be judged first.
-
 ## Current limits
 
 - CSV and JSONL records are reduced one input at a time. JSONL object keys are also tried for deletion. JSONL array-element, scalar-value, raw JSON document, Parquet, SQL text, and automatic relationship reduction are future work.
@@ -96,5 +94,6 @@ case. Its answer key is separate so the reduced witness can be judged first.
 
 Open `docs_site/dist/index.html` in a browser, or run `python docs_site/open.py` to open it. This is a static local copy of the benchmark reports, product specification, README, and sample export review. It has no server, login, analytics, external scripts, or GitHub connection. Rebuild after editing Markdown with the pinned dependency and `python docs_site/build.py` as described in [docs_site/README.md](docs_site/README.md).
 
-The proposed project license is MIT in [LICENSE](LICENSE). The working repository is [Kishanr7/bugseed](https://github.com/Kishanr7/bugseed) with private visibility. Do not make it public, publish a release, add collaborators, or share pilot materials without Kishan's explicit instruction.
-Contribution rules and fixture-provenance requirements are in [CONTRIBUTING.md](CONTRIBUTING.md). Report vulnerabilities through the private route in [SECURITY.md](SECURITY.md), never through an issue containing sensitive data.
+## License and contributing
+
+BugSeed is MIT-licensed; see [LICENSE](LICENSE). Contribution rules and fixture-provenance requirements are in [CONTRIBUTING.md](CONTRIBUTING.md). Read [SECURITY.md](SECURITY.md) before reporting a vulnerability, and never put sensitive data in a public issue.
