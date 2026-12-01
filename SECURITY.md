@@ -4,11 +4,11 @@ BugSeed deliberately runs user-supplied reproduction scripts. It is a trusted lo
 
 ## Supported version
 
-Only the current `main` branch is evaluated during the private prototype stage. No public release or stability guarantee exists.
+BugSeed is a prototype. Only the current `main` branch is maintained. There is no release and no stability guarantee.
 
 ## Reporting a vulnerability
 
-Use GitHub's private vulnerability-reporting or Security Advisory flow for `Kishanr7/bugseed` when available. If repository access does not expose that flow, contact Kishan privately before sending technical details. Do not open a normal issue containing exploit code, secrets, private paths, source fixtures, customer data, tokens or credentials.
+Report it privately on GitHub: open the repository's **Security** tab and choose **Report a vulnerability** ([direct link](https://github.com/Kishanr7/bugseed/security/advisories/new)). Only the maintainer can see the report. Do not open a normal issue containing exploit code, secrets, private paths, source fixtures, customer data, tokens or credentials.
 
 Include the affected commit, a minimal fictional reproduction, impact, platform and suggested mitigation. Remove real identifiers and verify that the report itself is safe to share. Receipt does not imply a response deadline or bounty.
 

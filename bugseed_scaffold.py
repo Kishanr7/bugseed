@@ -1,4 +1,4 @@
-"""Create a private differential-case starter without overwriting files."""
+"""Create a differential-case starter without overwriting files."""
 
 import argparse
 import json

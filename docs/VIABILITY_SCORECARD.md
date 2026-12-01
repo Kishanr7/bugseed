@@ -1,5 +1,7 @@
 # Should BugSeed exist? Advantages, disadvantages and kill criteria
 
+> **Note:** This was written while the repository was private. Where it calls the project or repository private, or says not to publish or share it, that is out of date. Everything else describes the project as it was then.
+
 **Decision date:** 12 November 2026. **Verdict:** BugSeed has earned a small
 private pilot as a portable reproduction-handoff utility. It has not earned a
 broad platform build, a success probability, or a claim that people will return.

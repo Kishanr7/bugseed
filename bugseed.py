@@ -19,6 +19,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 
 from review import inventory, write_review
 
@@ -201,32 +202,55 @@ def terminate_process_tree(process: subprocess.Popen) -> None:
     process.communicate()
 
 
-def observe(root: Path, case: dict, tables: dict[str, Table]) -> str:
-    with tempfile.TemporaryDirectory(prefix="bugseed-check-") as directory:
-        sandbox = Path(directory)
-        shutil.copy2(root / case["script"], sandbox / case["script"])
-        for filename in case.get("files", []):
-            shutil.copy2(root / filename, sandbox / filename)
-        write_tables(sandbox, case, tables)
-        tokens = {"{python}": sys.executable, "{script}": case["script"]}
-        tokens.update({"{input:" + entry["name"] + "}": entry["path"] for entry in case["inputs"]})
-        command = [tokens.get(part, part) for part in case["command"]]
+def remove_work_folder(path: str) -> None:
+    """Delete a candidate folder, retrying while killed processes release it.
+
+    On Windows a process tree ended by taskkill can keep files open for a
+    moment after the direct child has exited, so an immediate delete fails.
+    """
+    for _ in range(50):
         try:
-            run = subprocess.Popen(
-                command, cwd=sandbox, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-                text=True, start_new_session=os.name != "nt",
-                creationflags=(subprocess.CREATE_NEW_PROCESS_GROUP if os.name == "nt" else 0),
-            )
+            shutil.rmtree(path)
+            return
+        except FileNotFoundError:
+            return
         except OSError:
-            return "execution_error"
-        try:
-            stdout, stderr = run.communicate(timeout=case.get("timeout_seconds", 5))
-        except subprocess.TimeoutExpired:
-            terminate_process_tree(run)
-            return "timeout"
-        except BaseException:
-            terminate_process_tree(run)
-            raise
+            time.sleep(0.1)
+    shutil.rmtree(path, ignore_errors=True)
+
+
+def observe(root: Path, case: dict, tables: dict[str, Table]) -> str:
+    directory = tempfile.mkdtemp(prefix="bugseed-check-")
+    try:
+        return _observe_in(Path(directory), root, case, tables)
+    finally:
+        remove_work_folder(directory)
+
+
+def _observe_in(sandbox: Path, root: Path, case: dict, tables: dict[str, Table]) -> str:
+    shutil.copy2(root / case["script"], sandbox / case["script"])
+    for filename in case.get("files", []):
+        shutil.copy2(root / filename, sandbox / filename)
+    write_tables(sandbox, case, tables)
+    tokens = {"{python}": sys.executable, "{script}": case["script"]}
+    tokens.update({"{input:" + entry["name"] + "}": entry["path"] for entry in case["inputs"]})
+    command = [tokens.get(part, part) for part in case["command"]]
+    try:
+        run = subprocess.Popen(
+            command, cwd=sandbox, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+            text=True, start_new_session=os.name != "nt",
+            creationflags=(subprocess.CREATE_NEW_PROCESS_GROUP if os.name == "nt" else 0),
+        )
+    except OSError:
+        return "execution_error"
+    try:
+        stdout, stderr = run.communicate(timeout=case.get("timeout_seconds", 5))
+    except subprocess.TimeoutExpired:
+        terminate_process_tree(run)
+        return "timeout"
+    except BaseException:
+        terminate_process_tree(run)
+        raise
     failure = case["failure"]
     if run.returncode == failure["exit_code"] and re.search(failure["stderr_regex"], stderr):
         return "selected_failure"

@@ -1,5 +1,7 @@
 # Product direction and credit investment decision
 
+> **Note:** This was written while the repository was private. Where it calls the project or repository private, or says not to publish or share it, that is out of date. Everything else describes the project as it was then.
+
 **12 November 2026 · private working decision.** This responds to Kishan's pasted combined assessment and the later competitor refresh. The pasted text is a proposal to evaluate, not proof of demand or a requirement to publish. The linked “Tech Ideas That Could Break Out Beyond BugSeed.pdf” was named in that text but was not supplied here, so its contents were not treated as evidence. No external user has tried any candidate.
 
 ## Decision

@@ -25,7 +25,7 @@ class PageParser(HTMLParser):
 
 def main() -> None:
     pages = sorted(DIST.glob("*.html"))
-    assert len(pages) >= 17, "expected the complete private-v1 document set"
+    assert len(pages) >= 17, "expected the complete v1 document set"
     for page in pages:
         html = page.read_text(encoding="utf-8")
         parser = PageParser()
@@ -49,7 +49,7 @@ def main() -> None:
     assert "Who uses this?" in dashboard
     assert "6 / 6" in dashboard and "15 / 15" in dashboard
     assert "Synthetic usability trials" in dashboard and "Edge cases and defects" in dashboard
-    assert "Private v1 audit" in dashboard
+    assert "v1 audit" in dashboard
     assert "Should BugSeed exist?" in dashboard
     print(f"Validated {len(pages)} local HTML pages and their links/resources")
 

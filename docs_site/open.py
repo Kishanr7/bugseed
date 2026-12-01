@@ -1,4 +1,4 @@
-"""Open the prebuilt private project documentation in the default browser."""
+"""Open the prebuilt project documentation in the default browser."""
 
 from pathlib import Path
 import webbrowser

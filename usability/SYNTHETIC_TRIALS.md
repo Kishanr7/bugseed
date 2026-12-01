@@ -1,5 +1,7 @@
 # Synthetic usability trials
 
+> **Note:** This was written while the repository was private. Where it calls the project or repository private, or says not to publish or share it, that is out of date. Everything else describes the project as it was then.
+
 **Status:** Assistant-authored workflow evidence from 12 November 2026. These
 are not independent people, external users, adoption, or proof that someone
 would return. The real human-pilot log remains empty.
