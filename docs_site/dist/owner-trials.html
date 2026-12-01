@@ -1,25 +1,28 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Owner review trials · BugSeed</title><link rel="stylesheet" href="style.css"></head><body><div class="shell"><aside class="side"><div class="mark">BugSeed</div><small>Local project workspace</small><nav aria-label="Documents"><a href="index.html" class="">Dashboard</a><a href="overview.html" class="">Overview</a><a href="contributing.html" class="">Contributing safely</a><a href="security.html" class="">Security policy</a><a href="direction.html" class="">Where to invest</a><a href="market.html" class="">Who uses this?</a><a href="product.html" class="">Product specification</a><a href="status.html" class="">Private v1 status</a><a href="audit.html" class="">Private v1 audit</a><a href="viability.html" class="">Should BugSeed exist?</a><a href="pilot.html" class="">Private pilot guide</a><a href="usability.html" class="">Synthetic usability trials</a><a href="edges.html" class="">Edge cases and defects</a><a href="owner-trials.html" class="active">Owner review trials</a><a href="synthetic.html" class="">First benchmark</a><a href="public.html" class="">Public cases and reducers</a><a href="differential.html" class="">Differential benchmark</a><a href="review.html" class="">Sample export review</a></nav><div class="privacy">Private local files<br>No hosting or account connection</div></aside><main class="main"><div class="top"><span>Project evidence and design</span><span>12 November 2026 · local copy</span></div><div class="content"><article class="doc"><h1 id="owner-review-trial-pack">Owner review trial pack</h1>
-<p>These three fictional cases test whether BugSeed's reduction, review inventory
-and standalone handoff are understandable. They contain no production or
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Owner review trials · BugSeed</title><link rel="stylesheet" href="style.css"></head><body><div class="shell"><aside class="side"><div class="mark">BugSeed</div><small>Local project workspace</small><nav aria-label="Documents"><a href="index.html" class="">Dashboard</a><a href="overview.html" class="">Overview</a><a href="contributing.html" class="">Contributing safely</a><a href="security.html" class="">Security policy</a><a href="direction.html" class="">Where to invest</a><a href="market.html" class="">Who uses this?</a><a href="product.html" class="">Product specification</a><a href="status.html" class="">v1 status</a><a href="audit.html" class="">v1 audit</a><a href="viability.html" class="">Should BugSeed exist?</a><a href="pilot.html" class="">Pilot guide</a><a href="usability.html" class="">Synthetic usability trials</a><a href="edges.html" class="">Edge cases and defects</a><a href="owner-trials.html" class="active">Owner review trials</a><a href="synthetic.html" class="">First benchmark</a><a href="public.html" class="">Public cases and reducers</a><a href="differential.html" class="">Differential benchmark</a><a href="review.html" class="">Sample export review</a></nav><div class="privacy">Static local files<br>No hosting or account connection</div></aside><main class="main"><div class="top"><span>Project evidence and design</span><span>12 November 2026 · local copy</span></div><div class="content"><article class="doc"><h1 id="owner-review-trial-pack">Owner review trial pack</h1>
+<p>These three fictional cases were written for the project owner's own first
+review. They test whether BugSeed's reduction, review inventory and standalone
+handoff are understandable. They contain no production or
 personal data. They do <strong>not</strong> test independent authoring because the cases and
 oracles are already prepared.</p>
 <p>Do not open <code>ANSWER_KEY.md</code> until you have reviewed all three exports.</p>
 <h2 id="easiest-windows-route">Easiest Windows route</h2>
-<p>Open this folder in File Explorer and double-click <code>RUN_TRIAL_1.cmd</code>. It creates
-or reuses the isolated test environment, runs check → reduce → replay, gives
-the export a new timestamped name, and opens formatted <code>review.html</code>.</p>
-<p>If you prefer one command, paste this as one physical line in PowerShell or
-Command Prompt—there are no continuation characters:</p>
-<pre><code class="language-text">py -3.11 &quot;D:\Code\OpenAI\Remote-job-switch\bugseed\usability\owner_trials\run_trial.py&quot; 1
+<p>Open this folder in File Explorer and double-click <code>RUN_TRIAL_1.cmd</code>. It needs
+the Windows <code>py</code> launcher with Python 3.11 or newer. It creates or reuses an
+isolated Python environment in <code>.trial-runs</code> at the repository root, runs
+check → reduce → replay, gives the export a new timestamped name, and opens
+formatted <code>review.html</code>.</p>
+<p>On any system, you can run the same script from the repository root instead:</p>
+<pre><code class="language-text">python usability/owner_trials/run_trial.py 1
 </code></pre>
-<p>Use <code>2</code> or <code>3</code> instead of <code>1</code> only after finishing the earlier trial. If the
-window reports an error, copy it back to Codex rather than repairing the case.</p>
+<p>Use <code>2</code> or <code>3</code> instead of <code>1</code> only after finishing the earlier trial. If a step
+fails, the window says which one. Don't edit the case to make it pass.</p>
 <h2 id="before-starting">Before starting</h2>
-<p>The commands below are the manual alternative. Reuse the isolated environment
-from the first demo. In PowerShell:</p>
-<pre><code class="language-powershell">$Repo = &quot;D:\Code\OpenAI\Remote-job-switch\bugseed&quot;
-$TestRoot = &quot;D:\Code\OpenAI\Remote-job-switch\tmp\kishan-bugseed-test&quot;
-$Venv = &quot;$TestRoot\venv&quot;
+<p>The commands below are the manual alternative. They assume you installed
+BugSeed into <code>.venv</code> at the repository root, as in the main README, and that
+you run PowerShell from the repository root:</p>
+<pre><code class="language-powershell">$Repo = (Get-Location).Path
+$TestRoot = &quot;$Repo\.trial-runs&quot;
+$Venv = &quot;$Repo\.venv&quot;
 $Trials = &quot;$Repo\usability\owner_trials&quot;
 </code></pre>
 <p>Each output folder must be new. If you already used a name, choose another
@@ -58,7 +61,7 @@ Invoke-Item &quot;$TestRoot\trial-03-export\review.html&quot;
 identifier still matches, and whether the package communicates the business
 error without needing the original fixture.</p>
 <h2 id="what-to-report">What to report</h2>
-<p>For each trial, send:</p>
+<p>For each trial, write down:</p>
 <ol>
 <li>the human-readable terminal output from <code>bugseed-check</code>, <code>bugseed</code>, and
    replay;</li>

@@ -1,6 +1,6 @@
 # Contributing to BugSeed
 
-BugSeed is private while its usefulness and safety boundaries are being tested. Repository access does not authorize sharing its contents, publishing results, or uploading employer/customer data. Kishan controls any later public release.
+BugSeed is an early prototype, and its usefulness and safety limits are still being tested. Never upload employer or customer data in an issue, pull request or fixture.
 
 ## Before opening a change
 
@@ -22,12 +22,12 @@ On Linux or macOS, use `.venv/bin/python`. Run the required checks:
 
 ```text
 python -m unittest discover -s tests -v
-python -m compileall -q bugseed.py bugseed_check.py bugseed_scaffold.py review.py replay.py tests examples experiments docs_site
+python -m compileall -q bugseed.py bugseed_check.py bugseed_scaffold.py review.py replay.py tests examples experiments docs_site usability
 python docs_site/build.py
 python docs_site/check.py
 ```
 
-The private GitHub workflow repeats these checks on Windows and Ubuntu. Spark experiments require separate pinned environments and are not part of routine CI.
+The GitHub Actions workflow runs these checks, plus the usability and edge-case scripts, on Windows and Ubuntu. Spark experiments require separate pinned environments and are not part of routine CI.
 
 ## Change expectations
 

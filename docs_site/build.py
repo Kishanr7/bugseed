@@ -26,10 +26,10 @@ PAGES = {
     ROOT / "docs" / "PRODUCT_DIRECTION.md": ("direction.html", "Where to invest"),
     ROOT / "docs" / "MARKET_ASSESSMENT.md": ("market.html", "Who uses this?"),
     ROOT / "docs" / "PRODUCT_SPEC.md": ("product.html", "Product specification"),
-    ROOT / "docs" / "V1_STATUS.md": ("status.html", "Private v1 status"),
-    ROOT / "docs" / "COMPLETION_AUDIT.md": ("audit.html", "Private v1 audit"),
+    ROOT / "docs" / "V1_STATUS.md": ("status.html", "v1 status"),
+    ROOT / "docs" / "COMPLETION_AUDIT.md": ("audit.html", "v1 audit"),
     ROOT / "docs" / "VIABILITY_SCORECARD.md": ("viability.html", "Should BugSeed exist?"),
-    ROOT / "docs" / "PILOT_GUIDE.md": ("pilot.html", "Private pilot guide"),
+    ROOT / "docs" / "PILOT_GUIDE.md": ("pilot.html", "Pilot guide"),
     ROOT / "usability" / "SYNTHETIC_TRIALS.md": ("usability.html", "Synthetic usability trials"),
     ROOT / "usability" / "EDGE_CASES.md": ("edges.html", "Edge cases and defects"),
     ROOT / "usability" / "owner_trials" / "README.md": ("owner-trials.html", "Owner review trials"),
@@ -58,7 +58,7 @@ def frame(active: str, title: str, body: str) -> str:
             f"<title>{escape(title)} · BugSeed</title><link rel=\"stylesheet\" href=\"style.css\">"
             "</head><body><div class=\"shell\"><aside class=\"side\"><div class=\"mark\">BugSeed</div>"
             "<small>Local project workspace</small><nav aria-label=\"Documents\">"
-            f"{navigation(active)}</nav><div class=\"privacy\">Private local files<br>No hosting or account connection</div>"
+            f"{navigation(active)}</nav><div class=\"privacy\">Static local files<br>No hosting or account connection</div>"
             "</aside><main class=\"main\"><div class=\"top\"><span>Project evidence and design</span>"
             "<span>12 November 2026 · local copy</span></div>"
             f"<div class=\"content\">{body}</div><div class=\"footer\">Generated from local Markdown and JSON. Rebuild after source changes.</div>"
@@ -103,11 +103,11 @@ def dashboard() -> str:
     synthetic_paths = sum(item["baseline_ready"] and item["fresh_replay"] and item["review_created"] for item in usability)
     edges = json.loads((ROOT / "usability" / "edge-results-2026-11-12.json").read_text(encoding="utf-8"))
     rows = "".join(f'<tr><td>{escape(item["case"].replace("_", " "))}</td><td>{sum(item["original_rows"].values())} → {sum(item["bugseed"].get("output_rows", {}).values())}</td><td>{item["bugseed"].get("checks", "—")}</td><td>{"Witness preserved" if item["bugseed"].get("witness_passed") else "Review"}</td></tr>' for item in synthetic)
-    return f'''<div class="hero"><div class="eyebrow">Local research dashboard</div><h1>Turn a data bug into a case someone else can run.</h1><p>Browse the prototype, its measured results, and the remaining limitations. These pages are generated from the private local repository.</p></div>
+    return f'''<div class="hero"><div class="eyebrow">Local research dashboard</div><h1>Turn a data bug into a case someone else can run.</h1><p>Browse the prototype, its measured results, and the remaining limitations. These pages are generated from the Markdown and JSON files in the repository.</p></div>
     <div class="grid"><div class="card"><strong>{synthetic_paths} / {len(usability)}</strong><span>synthetic first/repeat workflows passed; not people</span></div><div class="card"><strong>{edges['passed']} / {edges['total']}</strong><span>adversarial workflow cases passed after fixes</span></div><div class="card"><strong>0</strong><span>external user pilots completed</span></div><div class="card"><strong>{passed} / {len(synthetic)}</strong><span>fictional reducer cases preserved their intended witness</span></div><div class="card"><strong>{reduced} / {len(public)}</strong><span>public-issue-derived cases materially reduced</span></div></div>
     <div class="section"><h2>Start here</h2><div class="grid"><div class="card"><h3>Should BugSeed exist?</h3><p>Advantages, disadvantages, competitive reality and explicit kill criteria.</p><a href="viability.html">Read viability scorecard →</a></div><div class="card"><h3>Run the owner trials</h3><p>One-click launchers for three fictional bugs, with a separate answer key.</p><a href="owner-trials.html">Start testing →</a></div><div class="card"><h3>What broke?</h3><p>Adversarial cases, twelve defects found, fixes and remaining boundaries.</p><a href="edges.html">Read defect report →</a></div></div><div class="linkbar"><a href="audit.html">Private v1 audit</a><a href="status.html">Private v1 status</a><a href="usability.html">Synthetic usability</a><a href="market.html">Market assessment</a><a href="direction.html">Investment decision</a><a href="differential.html">Differential evidence</a><a href="product.html">Product specification</a><a href="pilot.html">Pilot guide</a><a href="public.html">Public cases</a><a href="review.html">Sample export</a></div></div>
     <div class="section"><h2>Fictional-case results</h2><div class="table-wrap"><table><thead><tr><th>Case</th><th>Rows</th><th>Checks</th><th>Outcome</th></tr></thead><tbody>{rows}</tbody></table></div><a href="synthetic.html">Methods and limitations →</a></div>
-    <div class="section"><h2>Research boundary</h2><p class="note">The tool has not been tested on private user data or with independent users. A matching failure signature does not establish root cause or safe disclosure. The repository and this browser view remain local.</p></div>'''
+    <div class="section"><h2>Research boundary</h2><p class="note">The tool has not been tested on private user data or with independent users. A matching failure signature does not establish root cause or safe disclosure. This browser view is a static copy with no server.</p></div>'''
 
 
 def build() -> None:

@@ -31,7 +31,7 @@ def main() -> int:
         description="Run a BugSeed owner trial and open its formatted review.")
     parser.add_argument("trial", type=int, choices=TRIALS, help="trial number: 1, 2, or 3")
     parser.add_argument("--test-root", type=Path,
-                        help="working directory (default: workspace tmp/kishan-bugseed-test)")
+                        help="working directory (default: .trial-runs in the repository)")
     parser.add_argument("--no-open", action="store_true",
                         help="do not open review.html; useful for automated checks")
     args = parser.parse_args()
@@ -41,7 +41,7 @@ def main() -> int:
 
     repo = Path(__file__).resolve().parents[2]
     test_root = (args.test_root.resolve() if args.test_root else
-                 repo.parent / "tmp" / "kishan-bugseed-test")
+                 repo / ".trial-runs")
     environment = test_root / "venv"
     python = environment / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
     if not python.is_file():
@@ -63,7 +63,8 @@ def main() -> int:
             [str(python), str(export / "replay.py")], export)
     except (OSError, RuntimeError) as error:
         print(f"\nTRIAL STOPPED: {error}", file=sys.stderr)
-        print("Copy this entire window back to Codex; do not try to repair the case.",
+        print("These cases pass on an unmodified checkout with Python 3.11+; "
+              "check those first rather than editing the case.",
               file=sys.stderr)
         return 1
 

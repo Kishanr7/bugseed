@@ -1,4 +1,6 @@
-# Private authoring pilot guide
+# Authoring pilot guide
+
+> **Note:** This was written while the repository was private. Where it calls the project or repository private, or says not to publish or share it, that is out of date. Everything else describes the project as it was then.
 
 **Status:** Prepared locally on 11 November 2026. No pilot participant has run this protocol, no outreach has occurred, and no result row should be added on another person's behalf.
 

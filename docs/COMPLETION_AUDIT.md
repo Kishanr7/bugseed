@@ -1,4 +1,6 @@
-# Private v1 completion audit
+# v1 completion audit
+
+> **Note:** This was written while the repository was private. Where it calls the project or repository private, or says not to publish or share it, that is out of date. Everything else describes the project as it was then.
 
 **Audit date:** 12 November 2026. **Current decision:** Product scope is
 complete for a private technical v1. Technical acceptance is governed by the

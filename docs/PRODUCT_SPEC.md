@@ -1,5 +1,7 @@
 # BugSeed product and prototype specification
 
+> **Note:** This was written while the repository was private. Where it calls the project or repository private, or says not to publish or share it, that is out of date. Everything else describes the project as it was then.
+
 **Status:** Local prototype with baseline-check and reduction commands, no-overwrite CSV/JSONL differential starters, five fictional failure cases, three public-issue-derived DuckDB reproductions, one manual-oracle differential spike, three generic differential examples, one same-version PySpark proof, one documented cross-version Spark proof and two persistent-worker optimization experiments implemented by 11 November 2026. The [market assessment](MARKET_ASSESSMENT.md) evaluates likely users and repeat use; the [product direction](PRODUCT_DIRECTION.md) evaluates the differential debugger bet. The project name is provisional. Product demand, privacy protection, and use on independent users' failures are unvalidated. Work described as planned below has not been completed by Kishan.
 
 ## 1. Problem and desired result

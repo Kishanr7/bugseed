@@ -1,5 +1,7 @@
 # BugSeed: demand, repeat use, and the decision to build
 
+> **Note:** This was written while the repository was private. Where it calls the project or repository private, or says not to publish or share it, that is out of date. Everything else describes the project as it was then.
+
 **Assessment date:** 12 November 2026. **Evidence level:** Problem evidence, public competitor documentation and local technical/usability simulations; no independent users, retention data or revenue. This is an assessment of a private prototype, not a measured probability of commercial success. The [product direction](PRODUCT_DIRECTION.md) evaluates a differential debugger as the lead bet.
 
 ## The honest answer
